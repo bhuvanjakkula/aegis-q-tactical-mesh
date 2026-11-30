@@ -2,3 +2,6 @@ __pycache__/
 *.sqlite3*
 *.lock
 .venv/
+
+.vercel
+.env*
