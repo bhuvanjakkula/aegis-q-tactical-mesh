@@ -1,0 +1,21 @@
+AEGIS RELAY - COMPLETE LOCAL COMPUTER COPY
+
+Location: C:\Users\bhuva\Projects\Aegis-Relay
+This directory is outside OneDrive. The OneDrive original was not removed.
+
+Start-Live-Demo.cmd: interactive temporary two-vault demonstration.
+Start-Aegis.cmd: persistent local vault, created here on first unlock.
+Start-Second-Vault.cmd: second independent persistent local vault.
+
+All project files, hidden files, cached bytecode, release ZIPs v0.1-v0.8,
+and the original user project notes have been copied and hash verified.
+COPY-VERIFICATION.json records the copied files and SHA-256 values.
+No persistent vault database was present in the source at copy time.
+Temporary demo vaults and unsaved text inside running windows are not disk files.
+
+Python 3.14.7 and cryptography 50.0.2 are already installed on this computer.
+If reinstalling elsewhere: python -m pip install -r requirements.txt
+
+Read README.md, OPERATIONS.md and SECURITY-REVIEW.md before pilot use.
+Historical reports and documentation retain original paths as provenance.
+Launchers use their own directory and therefore run this local copy.

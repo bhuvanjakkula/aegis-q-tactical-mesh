@@ -1,0 +1,51 @@
+{
+  "version": "0.8",
+  "decision": "NOT_APPROVED_FOR_SENSITIVE_USE",
+  "runtime": {
+    "python": "3.14.7",
+    "cryptography": "50.0.2",
+    "openssl": "OpenSSL 4.0.3 29 Sep 2026"
+  },
+  "primitive_selftests": {
+    "mlkem768": true,
+    "mldsa65": true
+  },
+  "target": {
+    "path": "C:\\Users\\bhuva\\Projects\\Aegis-Relay\\vault.sqlite3",
+    "exists": false,
+    "parent_exists": true,
+    "recognized_sync_path": false,
+    "note": "Path heuristic only; arbitrary synchronization tools cannot be detected."
+  },
+  "source_sha256": {
+    "app.py": "5b20c0a6c612967148635842aef942b1930c44de5fb04ffdcb6b917b2529f9d2",
+    "continuity.py": "0e4c9c418a53ba649f2bfd213b03297c94e100ee683c5296fbdeff6e0e9cc495",
+    "core.py": "b842eaf7f3512ae9cd03f65d37447a538babe4cefd173f220170996f4952ff8d",
+    "demo_exchange.py": "0b5f33117682a92b2373b6a16b2a9f6b4386a7e4427fd1874c33868bbafaffe8",
+    "exchange.py": "56d33092f1a917a6195c04bd5ec82316303b6c7669b817084e4744599eb639d0",
+    "exchange_ui.py": "e8f7bf0bc60a1fb0afe9e1a550e558e3817c468eb5254f9082138b4d20108dfe",
+    "live_delivery.py": "08c6244665eaf27d6e67c119cda50902f3411e900cd8592fbf00a603865003b6",
+    "live_demo.py": "e5988f348acf271198c10fe3a32081c5172fa6482389cc16c7af293cd298b014",
+    "pqc.py": "21af46a71de95b62a4e23896b7522ec83e7c5b511e9f41964f39ccec8b1dfa15",
+    "preflight.py": "f722dcbafdb9409cc9d1ed55db6aea6b11aae4c429fc0e4361789f115415a0d6",
+    "test_containment.py": "a8ed93b902285091360e4d21b6431b19aabb1aa2c4042685236b474c2b85b240",
+    "test_continuity.py": "dc743051c44fae4b333f7139e9d2844ff68385a1f19c78891da501460e2e6ed8",
+    "test_core.py": "dfa1e460bc645040b1edddb7324640a7a5b68848119341cc5f51726f84f6da44",
+    "test_exchange.py": "bb8c36624067c904fe0875051fe15b81fd388db495ef0dce1b630a208d8de341",
+    "test_live_delivery.py": "64758494dd3cc067ee1c81a09ff7f2cede6ec7cf5f78b5496bc43cc54a3776f9",
+    "test_pqc.py": "8a7d28dc82371fb09939b93c0d99e4ddeca5e9433ec4423ae3f1cc28dd9d2b79",
+    "test_review_hardening.py": "8ce330ef6adf8b724d6188039437c5a1435a6c67f6653d737d9a44ac8b72e13d",
+    "ui_smoke.py": "01b7ab90c7c0f3943dda54ab8806c4de68cc78a93e67dd8f231464960e177fce",
+    "vault_lease.py": "0fe0fbb97159b3d1e8c68fc03b75499aae287575dd52a36bbd52892da2743dbd",
+    "verify_analysis.py": "9b0e28ba7304e1e0e9ac6528e5ce1317f64ecb254cf7d7ead48d8002c1761231",
+    "verify_evidence.py": "7f3eef22632f90c10d14403d13910cd39bec6edc034b0408da9bf0bde499db97",
+    "wire_format.py": "cab0020fdc9a8216b5afb82d8b4172bacda055a0b35393bbf6601c39a0ebd4ae"
+  },
+  "blockers": [
+    "Independent review of protocol composition and implementation not completed.",
+    "No independently enforced anti-rollback or key-rotation lifecycle.",
+    "Host ACLs, disk encryption, patching, clock synchronization and recovery procedures not verified.",
+    "Dependency advisory and supply-chain review not completed."
+  ],
+  "scope": "Does not open or decrypt the target vault, modify its files, scan vulnerabilities, certify compliance or prove production readiness."
+}

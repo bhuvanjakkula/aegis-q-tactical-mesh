@@ -1,0 +1,367 @@
+{
+  "destination": "C:\\Users\\bhuva\\Projects\\Aegis-Relay",
+  "copiedFiles": 60,
+  "verification": "Every copied file matched its source SHA-256",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "26240C21C42C181083D5F24E1A3AC7DFA90872F0E05103919EA91FE79E199832",
+      "bytes": 38,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "app.py",
+      "sha256": "5B20C0A6C612967148635842AEF942B1930C44DE5FB04FFDCB6B917B2529F9D2",
+      "bytes": 16512,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "continuity.py",
+      "sha256": "0E4C9C418A53BA649F2BFD213B03297C94E100EE683C5296FBDEFF6E0E9CC495",
+      "bytes": 5271,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "core.py",
+      "sha256": "B842EAF7F3512AE9CD03F65D37447A538BABE4CEFD173F220170996F4952FF8D",
+      "bytes": 15377,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "demo_exchange.py",
+      "sha256": "0B5F33117682A92B2373B6A16B2A9F6B4386A7E4427FD1874C33868BBAFAFFE8",
+      "bytes": 1650,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "example-analysis.json",
+      "sha256": "F1486F8D33D683862CC65687F68A9B14984C30FA797B4C69D02C24E22E0E3BAF",
+      "bytes": 5956,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "exchange_ui.py",
+      "sha256": "E8F7BF0BC60A1FB0AFE9E1A550E558E3817C468EB5254F9082138B4D20108DFE",
+      "bytes": 12645,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "exchange.py",
+      "sha256": "56D33092F1A917A6195C04BD5EC82316303B6C7669B817084E4744599EB639D0",
+      "bytes": 12230,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "internal-preflight.json",
+      "sha256": "61DCEDC49C9EF2F69BC2B8BADF61ECDF5BBB18850304A674F39B29E548ED821C",
+      "bytes": 3182,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "live_delivery.py",
+      "sha256": "08C6244665EAF27D6E67C119CDA50902F3411E900CD8592FBF00A603865003B6",
+      "bytes": 8254,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "live_demo.py",
+      "sha256": "E5988F348ACF271198C10FE3A32081C5172FA6482389CC16C7AF293CD298B014",
+      "bytes": 7980,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "OPERATIONS.md",
+      "sha256": "13F9A67CEEF673E8CF41C13A4B15378C73AB0569D5C3B52549F63D6F1652687B",
+      "bytes": 5279,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "pqc.py",
+      "sha256": "21AF46A71DE95B62A4E23896B7522EC83E7C5B511E9F41964F39CCEC8B1DFA15",
+      "bytes": 3518,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "preflight.py",
+      "sha256": "F722DCBAFDB9409CC9D1ED55DB6AEA6B11AAE4C429FC0E4361789F115415A0D6",
+      "bytes": 2449,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "README.md",
+      "sha256": "A76AA9BBDD72E066411E88385712C07ED93631B4BBF8AD0A18D865BBF5EFB6AF",
+      "bytes": 18082,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "8B5C18678B29B5E8E0FB586A35AC1DCE3CCD9DA321E8F12ACE0E118350B4E568",
+      "bytes": 21,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "SECURITY-REVIEW.md",
+      "sha256": "FEBE7C23205953617A5285AE4F307B8AF65DF7CD614A56966BCB64542CAA4B06",
+      "bytes": 6326,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "Start-Aegis.cmd",
+      "sha256": "F275784F1BFB121020639BDBCD9DD815C028E8E249EAF19C5664E73F3557F165",
+      "bytes": 60,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "Start-Demo.cmd",
+      "sha256": "5D346F2309DCBCF1CC1E961B2DA63B00EDFF77E4314BFC53194A094492F30932",
+      "bytes": 67,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "Start-Live-Demo.cmd",
+      "sha256": "691C00927A37D8EBBC8F96ABD7250FF720E7EEAAF2513B9B9B76B02538519A98",
+      "bytes": 66,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "Start-Second-Vault.cmd",
+      "sha256": "9EB062D98F89754644F6C0EF4EBC70BF062090AE6FF44FFFB81967F9AD7C3179",
+      "bytes": 100,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "test_containment.py",
+      "sha256": "A8ED93B902285091360E4D21B6431B19AABB1AA2C4042685236B474C2B85B240",
+      "bytes": 4753,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "test_continuity.py",
+      "sha256": "DC743051C44FAE4B333F7139E9D2844FF68385A1F19C78891DA501460E2E6ED8",
+      "bytes": 2865,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "test_core.py",
+      "sha256": "DFA1E460BC645040B1EDDDB7324640A7A5B68848119341CC5F51726F84F6DA44",
+      "bytes": 5704,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "test_exchange.py",
+      "sha256": "BB8C36624067C904FE0875051FE15B81FD388DB495EF0DCE1B630A208D8DE341",
+      "bytes": 4321,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "test_live_delivery.py",
+      "sha256": "64758494DD3CC067EE1C81A09FF7F2CEDE6EC7CF5F78B5496BC43CC54A3776F9",
+      "bytes": 4660,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "test_pqc.py",
+      "sha256": "8A7D28DC82371FB09939B93C0D99E4DDECA5E9433EC4423AE3F1CC28DD9D2B79",
+      "bytes": 2955,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "test_review_hardening.py",
+      "sha256": "8CE330EF6ADF8B724D6188039437C5A1435A6C67F6653D737D9A44AC8B72E13D",
+      "bytes": 2287,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "ui_smoke.py",
+      "sha256": "01B7AB90C7C0F3943DDA54AB8806C4DE68CC78A93E67DD8F231464960E177FCE",
+      "bytes": 738,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "vault_lease.py",
+      "sha256": "0FE0FBB97159B3D1E8C68FC03B75499AAE287575DD52A36BBD52892DA2743DBD",
+      "bytes": 1137,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "verify_analysis.py",
+      "sha256": "9B0E28BA7304E1E0E9AC6528E5CE1317F64ECB254CF7D7EAD48D8002C1761231",
+      "bytes": 1313,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "verify_evidence.py",
+      "sha256": "7F3EEF22632F90C10D14403D13910CD39BEC6EDC034B0408DA9BF0BDE499DB97",
+      "bytes": 768,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "wire_format.py",
+      "sha256": "CAB0020FDC9A8216B5AFB82D8B4172BACDA055A0B35393BBF6601C39A0EBD4AE",
+      "bytes": 1243,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\app.cpython-314.pyc",
+      "sha256": "21CD44EC7BC8F37C23862C6A846DE7BF23B26417FC412280DD5FD4585DAE69D3",
+      "bytes": 30919,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\continuity.cpython-314.pyc",
+      "sha256": "F2EF60029645B2F9AE9185CB74C5EE0AD4A1130ACD144391A1F44AC1F6292C0A",
+      "bytes": 9841,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\core.cpython-314.pyc",
+      "sha256": "2E62AFA9035C5EA7290C703F8E8CF087C9B703D4CE8C2F7ACA6BD05325B04A8E",
+      "bytes": 26128,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\exchange_ui.cpython-314.pyc",
+      "sha256": "4DD412EFE3CD8A8178FEC80A21CB6B049A193AB412ECFECA05163F2F758FEACA",
+      "bytes": 23067,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\exchange.cpython-314.pyc",
+      "sha256": "2A5ADE25E68606C6D75D46239F1226B2B45FAA9AE784A6D0DA304A10D7C44ACB",
+      "bytes": 23780,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\live_delivery.cpython-314.pyc",
+      "sha256": "649D25E1854C662F093D935CC6EF6D244B8FDE5B51AED611ECC12694C190D35F",
+      "bytes": 13358,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\live_demo.cpython-314.pyc",
+      "sha256": "F8274AFC73A6C8D06B95712F3B8FADEECB2A0C4CE7B09D2C624772D5B8A7C5DE",
+      "bytes": 16030,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\pqc.cpython-314.pyc",
+      "sha256": "D8601AF161CA680A87AE33A73042C4DFA04332C543F731B0DA7C48184A5E4AD0",
+      "bytes": 6506,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\test_containment.cpython-314.pyc",
+      "sha256": "425DF24792F6C981E10AFC06C6F8706302C8FFD5140C21FCC4C036B06C345DDC",
+      "bytes": 12292,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\test_continuity.cpython-314.pyc",
+      "sha256": "B782FB5EC4ADF4BEF5DF23A5B70DC6BEECE79DDCB4C629AF61D20C850A8F7566",
+      "bytes": 6551,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\test_core.cpython-314.pyc",
+      "sha256": "2E6AD44835A5238180B3B51854A72A62E9995DBF3B429E1B1E57C41588260491",
+      "bytes": 14160,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\test_exchange.cpython-314.pyc",
+      "sha256": "DA689E97EF9997A6B39F65D7D17E7F63672AE06468BA504D9C747A9636BF105F",
+      "bytes": 11260,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\test_live_delivery.cpython-314.pyc",
+      "sha256": "6B7A27A1E2CF9614E63538E492AB645D0358C2F28D491A9B8F31058E79CC6D4B",
+      "bytes": 11166,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\test_pqc.cpython-314.pyc",
+      "sha256": "FA25DF3A86AA09DFCB69C08382853FC32796C2AC0C210A6DFBA1E4B33D61690E",
+      "bytes": 7658,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\test_review_hardening.cpython-314.pyc",
+      "sha256": "82005C5F35AC0474E5837582D771180A0B75FC50EF9E1FA81A7F37CE4D3F2232",
+      "bytes": 5141,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\vault_lease.cpython-314.pyc",
+      "sha256": "9BAA6FD785ED6B9F315327FB39BE825FF6F2278E0DDF91C4A17F5C2CA1F7ABCD",
+      "bytes": 2534,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\verify_analysis.cpython-314.pyc",
+      "sha256": "1E9F24C328FC0908436A5DF2EC8E45E1D3E75309F49698AA788C453D0929F2C1",
+      "bytes": 2146,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "__pycache__\\wire_format.cpython-314.pyc",
+      "sha256": "2A58A08A7A3019ADF9CB03AA982E21D27825205BFFAF974F501AFE9FBE1EA894",
+      "bytes": 2458,
+      "category": "complete-project-copy"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.1.zip",
+      "sha256": "466A83396851C8F9F08C63787B2F2C09D9E0EAD76689FDFF09AF9C7371B5E36C",
+      "bytes": 8161,
+      "category": "release-history"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.2.zip",
+      "sha256": "750AF4C026FE164366926FDB95A2F851B3D6D4B48A36C4F04978C2453AADB498",
+      "bytes": 10478,
+      "category": "release-history"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.3.zip",
+      "sha256": "8EFE3EA1919E93A90581503D78B05104120BE7E87F39130122ED7D33B3C4D3B1",
+      "bytes": 18241,
+      "category": "release-history"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.4-PQC.zip",
+      "sha256": "222734DB8621C97D946307603000CA2AE34134A056332F018112902441D15618",
+      "bytes": 22785,
+      "category": "release-history"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.5-Offline-Exchange.zip",
+      "sha256": "9852FF60ED5519CE7818DAFDADDFA72DC16DD99A2FFE0E2C642A7A5FB219D74D",
+      "bytes": 31256,
+      "category": "release-history"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.6-Live-Delivery.zip",
+      "sha256": "23A20E6A5456BEFFE1262E8DEB75A9BCF04871BEB24918686ECA1D4D79FD5151",
+      "bytes": 40064,
+      "category": "release-history"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.7-Containment.zip",
+      "sha256": "A4869C3DB06817D49347CD599938677CBFF5D9631F02E676FEC1D6492D182743",
+      "bytes": 45154,
+      "category": "release-history"
+    },
+    {
+      "path": "release-history\\Aegis-Relay-v0.8-Internal-Review.zip",
+      "sha256": "4F8FDF978B0FEDFABF1318054019F30DD601F9A0924A82FF0560AE20AAFD91A4",
+      "bytes": 56548,
+      "category": "release-history"
+    },
+    {
+      "path": "Original-Project-Notes.txt",
+      "sha256": "02DA4A554C2DEA26716C60890712DC0ADBAED38573D9C9ADA82E1B3F216D156D",
+      "bytes": 24080,
+      "category": "original-user-notes"
+    }
+  ]
+}

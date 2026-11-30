@@ -1,0 +1,16 @@
+[package]
+name = "aegis_q_tactical"
+version = "0.2.0"
+edition = "2021"
+authors = ["Aegis-Q Tactical Research"]
+description = "Adaptive Zero-Trust Tactical Mesh with Stateful PQC and Anti-Forensic Memory Enclave"
+
+[dependencies]
+pqcrypto-kyber = "0.8.1"       # NIST FIPS 203 (ML-KEM-1024)
+pqcrypto-dilithium = "0.5.0"   # NIST FIPS 204 (ML-DSA-87)
+pqcrypto-traits = "0.3.5"
+x25519-dalek = { version = "2.0.1", features = ["static_secrets"] }
+chacha20poly1305 = "0.10.1"    # Quantum-resistant 256-bit AEAD cipher
+blake3 = "1.5.1"               # Ultra-fast cryptographic hashing / KDF
+zeroize = { version = "1.7.0", features = ["derive"] } # Military-grade memory wiping
+rand_core = { version = "0.6.4", features = ["getrandom"] }

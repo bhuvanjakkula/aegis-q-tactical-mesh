@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS-Q MASTER DEFENSE GRID // Tactical C2 Operations Console v5.0</title>
+    <style>
+        :root {
+            --bg: #05080d;
+            --panel: #0a0f17;
+            --panel-border: #131e2d;
+            --accent-cyan: #00f0ff;
+            --accent-green: #00ff77;
+            --accent-amber: #ffb700;
+            --accent-red: #ff3355;
+            --accent-purple: #b054ff;
+            --accent-gold: #ffd700;
+            --text-main: #d8e5f2;
+            --text-dim: #5c7088;
+            --font-mono: 'Consolas', 'Courier New', monospace;
+        }
+
+        .ew-spectrum-bars {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 2px;
+            height: 44px;
+            align-items: end;
+            background: #05080d;
+            border: 1px solid var(--panel-border);
+            border-radius: 3px;
+            padding: 4px;
+            margin: 6px 0;
+        }
+
+        .ew-bar {
+            border-radius: 1px;
+            transition: height 0.25s ease, background 0.25s ease;
+            min-height: 4px;
+        }
+
+        @media (max-width: 1180px) {
+            .grid-container {
+                grid-template-columns: 1fr !important;
+                height: auto !important;
+            }
+            header {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            overflow-x: hidden;
+            font-size: 11px;
+        }
+
+        /* Scanline Overlay */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.03));
+            z-index: 999;
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        header {
+            background: #070b12;
+            border-bottom: 2px solid var(--accent-cyan);
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-badge {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-weight: bold;
+        }
+
+        .tag-pqc { background: rgba(0, 240, 255, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+        .tag-swarm { background: rgba(255, 215, 0, 0.15); border: 1px solid var(--accent-gold); color: var(--accent-gold); }
+        .tag-qkd { background: rgba(176, 84, 255, 0.15); border: 1px solid var(--accent-purple); color: var(--accent-purple); }
+
+        .header-metrics {
+            display: flex;
+            gap: 16px;
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        .metric-val {
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 350px 1fr 390px;
+            gap: 12px;
+            padding: 12px;
+            height: calc(100vh - 50px);
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: rgba(19, 30, 45, 0.8);
+            padding: 7px 10px;
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--accent-cyan);
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-body {
+            padding: 10px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Gearbox Banner */
+        .gearbox-banner {
+            background: rgba(0, 255, 119, 0.08);
+            border: 1px solid var(--accent-green);
+            padding: 8px;
+            border-radius: 3px;
+            margin-bottom: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .gearbox-banner.mode-bravo {
+            background: rgba(255, 183, 0, 0.08);
+            border-color: var(--accent-amber);
+            color: var(--accent-amber);
+        }
+
+        .gearbox-banner.mode-charlie {
+            background: rgba(255, 51, 85, 0.12);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .gear-title {
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .btn {
+            background: #101724;
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            padding: 6px 8px;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            border-color: var(--accent-cyan);
+        }
+
+        .btn-gold {
+            background: rgba(255, 215, 0, 0.12);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        .btn-gold:hover { background: var(--accent-gold); color: #000; }
+
+        .btn-purple {
+            background: rgba(176, 84, 255, 0.12);
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+        }
+        .btn-purple:hover { background: var(--accent-purple); color: #fff; }
+
+        .btn-danger {
+            background: rgba(255, 51, 85, 0.12);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+        .btn-danger:hover { background: var(--accent-red); color: #fff; }
+
+        .btn-warn {
+            background: rgba(255, 183, 0, 0.12);
+            border-color: var(--accent-amber);
+            color: var(--accent-amber);
+        }
+        .btn-warn:hover { background: var(--accent-amber); color: #000; }
+
+        /* Technology Cards */
+        .tech-card {
+            background: #070c13;
+            border: 1px solid #131e2d;
+            padding: 8px;
+            border-radius: 3px;
+            margin-bottom: 8px;
+        }
+
+        .tech-card-title {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--accent-cyan);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* FEC Shard Matrix */
+        .shard-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            margin: 6px 0;
+        }
+
+        .shard-box {
+            background: rgba(0, 255, 119, 0.1);
+            border: 1px solid var(--accent-green);
+            padding: 4px 2px;
+            text-align: center;
+            border-radius: 2px;
+            font-size: 8px;
+        }
+
+        .shard-box.jammed {
+            background: rgba(255, 51, 85, 0.2);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+            text-decoration: line-through;
+        }
+
+        .shard-box.parity {
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+            background: rgba(176, 84, 255, 0.1);
+        }
+
+        /* Sliders */
+        .control-group {
+            margin-bottom: 8px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            margin-bottom: 3px;
+            color: var(--text-dim);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-cyan);
+            background: #0d141f;
+            height: 4px;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        /* Table */
+        .tactical-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9px;
+            margin-top: 3px;
+        }
+
+        .tactical-table th, .tactical-table td {
+            padding: 3px 5px;
+            text-align: left;
+            border-bottom: 1px solid #131e2d;
+        }
+
+        .tactical-table th {
+            color: var(--text-dim);
+            font-size: 8px;
+            text-transform: uppercase;
+        }
+
+        /* Canvas */
+        #meshCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: radial-gradient(circle at center, #0a111c 0%, #05080d 85%);
+        }
+
+        /* Log Entry */
+        .log-entry {
+            padding: 5px 7px;
+            border-bottom: 1px solid rgba(19, 30, 45, 0.4);
+            font-size: 9px;
+            line-height: 1.35;
+        }
+
+        .log-badge {
+            font-size: 8px;
+            padding: 1px 3px;
+            border-radius: 2px;
+            margin-left: 4px;
+        }
+
+        .badge-alpha { background: rgba(0, 255, 119, 0.2); color: var(--accent-green); }
+        .badge-bravo { background: rgba(255, 183, 0, 0.2); color: var(--accent-amber); }
+        .badge-charlie { background: rgba(255, 51, 85, 0.2); color: var(--accent-red); }
+        .badge-swarm { background: rgba(255, 215, 0, 0.2); color: var(--accent-gold); }
+        .badge-qkd { background: rgba(176, 84, 255, 0.2); color: var(--accent-purple); }
+        .badge-stanag { background: rgba(0, 240, 255, 0.2); color: var(--accent-cyan); }
+
+        /* Zero-Trust Authentication Enclave Overlay */
+        .auth-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(3, 6, 11, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 880px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #090e17;
+            border: 1px solid var(--accent-cyan);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25), inset 0 0 15px rgba(0, 240, 255, 0.05);
+            border-radius: 6px;
+            padding: 24px;
+            position: relative;
+        }
+
+        .auth-card::-webkit-scrollbar {
+            width: 6px;
+        }
+        .auth-card::-webkit-scrollbar-thumb {
+            background: var(--panel-border);
+            border-radius: 3px;
+        }
+
+        .auth-card::after {
+            content: "SECURITY ENCLAVE // ZERO-TRUST";
+            position: absolute;
+            top: -9px;
+            right: 18px;
+            background: #090e17;
+            padding: 0 8px;
+            font-size: 8px;
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 2px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+
+        .auth-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 8px;
+            overflow-x: auto;
+        }
+
+        .auth-tab {
+            flex: 1;
+            white-space: nowrap;
+            background: transparent;
+            border: 1px solid var(--panel-border);
+            color: var(--text-dim);
+            padding: 7px 10px;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .auth-tab.active {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 9px;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #05080e;
+            border: 1px solid var(--panel-border);
+            color: #fff;
+            padding: 8px 10px;
+            font-family: inherit;
+            font-size: 11px;
+            border-radius: 3px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        /* Innovations Showcase Grid */
+        .innovations-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .innovation-card {
+            background: #060a12;
+            border: 1px solid var(--panel-border);
+            border-radius: 4px;
+            padding: 10px;
+            transition: all 0.2s;
+        }
+        .innovation-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+        }
+
+        .inno-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--accent-cyan);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .inno-desc {
+            font-size: 9px;
+            color: var(--text-dim);
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .inno-benefit {
+            font-size: 9px;
+            background: rgba(0, 255, 119, 0.08);
+            border-left: 2px solid var(--accent-green);
+            padding: 4px 6px;
+            color: #a8f5c8;
+            line-height: 1.35;
+        }
+
+        /* Pricing Grid */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .pricing-card {
+            background: #060a12;
+            border: 1px solid var(--panel-border);
+            border-radius: 5px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--accent-gold);
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.04) 0%, #060a12 100%);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.15);
+        }
+
+
+        .price-badge {
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .price-val {
+            font-size: 22px;
+            font-weight: 900;
+            color: #fff;
+            margin: 6px 0;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+        .price-period {
+            font-size: 10px;
+            color: var(--text-dim);
+            font-weight: normal;
+        }
+
+        .price-features {
+            list-style: none;
+            font-size: 9px;
+            color: var(--text-dim);
+            margin: 8px 0 12px 0;
+            line-height: 1.5;
+        }
+
+        .price-features li {
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .price-features li::before {
+            content: "✓";
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        /* Customer Support Enclave Card */
+        .support-card {
+            background: rgba(0, 240, 255, 0.03);
+            border: 1px solid var(--accent-green);
+            border-radius: 5px;
+            padding: 16px;
+            margin-top: 10px;
+            box-shadow: 0 0 15px rgba(0, 255, 119, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-title">
+            <span>AEGIS-Q MASTER DEFENSE GRID</span>
+            <span class="tag-badge tag-pqc">NIST ML-KEM / ML-DSA</span>
+            <span class="tag-badge tag-swarm">SUDARSHAN SWARM</span>
+            <span class="tag-badge tag-qkd">BB84 QKD</span>
+            <span class="tag-badge" style="background: rgba(0,240,255,0.15); border: 1px solid #00f0ff; color: #00f0ff;">STANAG 5066 HF</span>
+            <span class="tag-badge" style="background: rgba(0,255,119,0.15); border: 1px solid #00ff77; color: #00ff77;">v5.0 APEX QUANTUM-AI</span>
+        </div>
+        <div class="header-metrics">
+            <div>QKD QBER: <span class="metric-val" id="qkdMetric">2.4% (SECURE)</span></div>
+            <div>XDP NANO-DROP: <span class="metric-val" id="xdpMetric">820 ns</span></div>
+            <div>SWARM CONSENSUS: <span class="metric-val" id="swarmMetric">3-OF-3 READY</span></div>
+        </div>
+        
+        <!-- DIRECT PORTAL NAVIGATION BUTTONS -->
+        <div style="display: flex; gap: 6px; align-items: center;">
+            <button id="btnHeaderInnovations" class="btn" style="width: auto; padding: 4px 8px; margin-bottom: 0; font-size: 8px; background: rgba(0, 240, 255, 0.15); border-color: var(--accent-cyan); color: var(--accent-cyan);">★ INNOVATIONS</button>
+            <button id="btnHeaderPricing" class="btn" style="width: auto; padding: 4px 8px; margin-bottom: 0; font-size: 8px; background: rgba(255, 215, 0, 0.15); border-color: var(--accent-gold); color: var(--accent-gold);">$ PRICING (USD)</button>
+            <button id="btnHeaderSupport" class="btn" style="width: auto; padding: 4px 8px; margin-bottom: 0; font-size: 8px; background: rgba(0, 255, 119, 0.15); border-color: var(--accent-green); color: var(--accent-green);">SUPPORT (contact@apolloaiglobalcompany.com)</button>
+        </div>
+
+        <!-- USER CLEARANCE STATUS -->
+        <div id="headerUserSection" style="display: flex; align-items: center; gap: 8px;">
+            <div id="headerUserBadge" style="display: none; align-items: center; gap: 6px; font-size: 9px; background: rgba(0, 240, 255, 0.08); border: 1px solid var(--accent-cyan); padding: 3px 8px; border-radius: 3px;">
+                <span id="headerUserName" style="color: #fff; font-weight: bold;">OPERATIVE</span>
+                <span id="headerUserEmail" style="color: var(--text-dim);"></span>
+                <span class="tag-badge" style="background: rgba(0,255,119,0.15); border: 1px solid var(--accent-green); color: var(--accent-green); font-size: 8px;" id="headerUserClearance">AUTHENTICATED</span>
+            </div>
+            <button id="btnHeaderAuth" class="btn" style="width: auto; padding: 4px 8px; margin-bottom: 0; font-size: 9px; background: rgba(0, 240, 255, 0.15); border-color: var(--accent-cyan); color: var(--accent-cyan);">SIGN IN</button>
+        </div>
+    </header>
+
+    <!-- ZERO-TRUST AUTHENTICATION, INNOVATIONS, PRICING & SUPPORT MODAL -->
+    <div id="authModal" class="auth-overlay" style="display: none;">
+        <div class="auth-card">
+            <button id="btnCloseAuthModal" style="position: absolute; top: 10px; right: 14px; background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; display: none;" title="Close Modal">&times;</button>
+            
+            <div class="auth-header">
+                <div style="font-size: 16px; font-weight: 900; color: var(--accent-cyan); letter-spacing: 2px;">
+                    AEGIS-Q ZERO-TRUST COMMAND PORTAL
+                </div>
+                <div style="font-size: 9px; color: var(--text-dim); margin-top: 3px;">
+                    Post-Quantum Military Cybersecurity • Commercial Solutions • 24/7 Global Support
+                </div>
+            </div>
+
+            <!-- COMMERCIAL SUBSCRIPTION PAYWALL BANNER -->
+            <div id="paywallNotice" style="display: none; background: rgba(255, 51, 85, 0.12); border: 1px solid var(--accent-red); border-radius: 4px; padding: 10px 12px; margin-bottom: 14px; font-size: 10px; line-height: 1.4; color: #ff99aa;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px;">
+                    <span style="font-weight: bold; color: #ff4d6d;">🔒 COMMERCIAL ACCESS RESTRICTED // SUBSCRIPTION REQUIRED</span>
+                    <span style="font-size: 8px; background: rgba(255, 77, 109, 0.2); border: 1px solid #ff4d6d; padding: 1px 5px; border-radius: 2px; color: #ff4d6d; font-weight: bold;">PAYWALL ACTIVE</span>
+                </div>
+                <div id="paywallNoticeText">
+                    Live Tactical C2 Defense Grid access requires an active monthly subscription ($49, $199, or $999 USD/mo). Please complete payment via Stripe below to unlock full telemetry and command capabilities.
+                </div>
+            </div>
+
+            <!-- TABS: 5 INTEGRATED MODULES -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabSignIn">SIGN IN</button>
+                <button class="auth-tab" id="tabSignUp">SIGN UP</button>
+                <button class="auth-tab" id="tabInnovations">NEW INNOVATIONS &amp; BENEFITS</button>
+                <button class="auth-tab" id="tabPricing">PRICING MODELS ($ USD/MO)</button>
+                <button class="auth-tab" id="tabSupport">CUSTOMER SUPPORT</button>
+            </div>
+
+            <!-- TAB 1: SIGN IN FORM -->
+            <div id="panelSignIn" style="display: block;">
+                <form id="signInForm">
+                    <div class="form-group">
+                        <label class="form-label">EMAIL ADDRESS</label>
+                        <input type="email" id="loginEmail" class="form-input" placeholder="Enter your registered email" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">PASSCODE / CIPHER</label>
+                        <input type="password" id="loginPassword" class="form-input" placeholder="Enter password" required autocomplete="current-password">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: var(--text-dim); margin-bottom: 12px;">
+                        <span>Zero-Trust Multi-Level Security (MLS) Verification Enclave.</span>
+                        <a href="javascript:void(0)" id="linkForgotPassword" style="color: var(--accent-amber); text-decoration: underline; font-weight: bold;">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn" style="background: var(--accent-cyan); color: #000; width: 100%; font-weight: bold; padding: 10px; margin-bottom: 0;">
+                        AUTHENTICATE &amp; ENTER DEFENSE GRID
+                    </button>
+                </form>
+
+                <!-- QUICK SUMMARY CARD: INNOVATIONS, PRICING & SUPPORT -->
+                <div style="margin-top: 14px; padding: 10px; background: #060a12; border: 1px solid var(--panel-border); border-radius: 4px; font-size: 9px; line-height: 1.6;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="color: var(--accent-cyan); font-weight: bold;">⚡ 12 REVOLUTIONARY DEFENSE INNOVATIONS ACTIVE (v4.0)</span>
+                        <a href="javascript:void(0)" id="linkViewInnovations" style="color: var(--accent-cyan); text-decoration: underline;">View All Details &rarr;</a>
+                    </div>
+                    <div style="color: var(--text-dim); margin-bottom: 6px;">
+                        NIST ML-KEM-1024, 3-of-5 Shamir PQC Threshold VSS, Cognitive EW 16-Band AI, Fiat-Shamir ZKP Attestation, 3-Hop AES-256-GCM Onion Routing, BB84 QKD, &amp; STANAG 5066 HF.
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(19, 30, 45, 0.6); padding-top: 6px;">
+                        <span><strong style="color: var(--accent-gold);">COMMERCIAL PLANS:</strong> $49/mo &bull; $199/mo &bull; $999/mo (USD)</span>
+                        <a href="javascript:void(0)" id="linkViewPricing" style="color: var(--accent-gold); text-decoration: underline;">See Plans &rarr;</a>
+                    </div>
+                    <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(19, 30, 45, 0.6); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--accent-green);">&#9993; Customer Enquiry &amp; Support: <strong>contact@apolloaiglobalcompany.com</strong></span>
+                        <a href="mailto:contact@apolloaiglobalcompany.com?subject=Aegis-Q%20Inquiry%20and%20Support" style="color: var(--accent-green); text-decoration: underline;">Email Desk</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 1B: FORGOT PASSWORD & UPDATE PASSWORD PANEL -->
+            <div id="panelForgotPassword" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div style="font-size: 11px; font-weight: bold; color: var(--accent-amber);">
+                        🔑 FORGOT PASSWORD // REGISTERED EMAIL RECOVERY
+                    </div>
+                    <a href="javascript:void(0)" id="linkBackToSignIn" style="font-size: 9px; color: var(--accent-cyan); text-decoration: underline;">&larr; Back to Sign In</a>
+                </div>
+
+                <!-- STEP 1: REQUEST UPDATE PASSWORD LINK -->
+                <form id="forgotPasswordForm" style="background: #060a12; border: 1px solid var(--panel-border); border-radius: 4px; padding: 10px; margin-bottom: 12px;">
+                    <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 6px;">
+                        Step 1: Enter your registered email address to generate a secure 15-minute Update Password link.
+                    </div>
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <label class="form-label">REGISTERED EMAIL ADDRESS</label>
+                        <input type="email" id="fpEmail" class="form-input" placeholder="Enter your registered email" required autocomplete="email">
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width: 100%; margin-bottom: 0; padding: 8px;">
+                        GET UPDATE PASSWORD LINK &rarr;
+                    </button>
+                    <div id="fpLinkBox" style="display: none; margin-top: 8px; padding: 8px; background: rgba(0, 240, 255, 0.08); border: 1px solid var(--accent-cyan); border-radius: 3px; font-size: 9px; word-break: break-all;">
+                        <div style="color: var(--accent-green); font-weight: bold; margin-bottom: 4px;">✓ UPDATE PASSWORD LINK GENERATED (VALID 15 MIN):</div>
+                        <a id="fpGeneratedLink" href="#" style="color: var(--accent-cyan); text-decoration: underline;"></a>
+                    </div>
+                </form>
+
+                <!-- STEP 2: SET NEW PASSWORD & CONFIRMATION PASSWORD -->
+                <form id="resetPasswordForm" style="background: #060a12; border: 1px solid var(--panel-border); border-radius: 4px; padding: 10px;">
+                    <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 6px;">
+                        Step 2: Enter your reset token (auto-filled from your link), New Password, and Confirmation Password.
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label class="form-label">REGISTERED EMAIL</label>
+                            <input type="email" id="resetEmail" class="form-input" placeholder="Registered email" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label class="form-label">RESET TOKEN</label>
+                            <input type="text" id="resetToken" class="form-input" placeholder="Paste token from link" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label class="form-label">NEW PASSWORD</label>
+                            <input type="password" id="resetNewPassword" class="form-input" placeholder="Min. 6 characters" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 8px;">
+                            <label class="form-label">CONFIRMATION PASSWORD</label>
+                            <input type="password" id="resetConfirmPassword" class="form-input" placeholder="Re-enter new password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn" style="background: var(--accent-green); color: #000; width: 100%; font-weight: bold; padding: 9px; margin-bottom: 0;">
+                        UPDATE PASSWORD &amp; SECURE ACCOUNT
+                    </button>
+                </form>
+            </div>
+
+            <!-- TAB 2: SIGN UP FORM -->
+            <div id="panelSignUp" style="display: none;">
+                <form id="signUpForm">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div class="form-group">
+                            <label class="form-label">FULL NAME / OPERATIVE DESIGNATION</label>
+                            <input type="text" id="regName" class="form-input" placeholder="Enter operative full name" required autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">MOBILE NUMBER</label>
+                            <input type="tel" id="regMobile" class="form-input" placeholder="+1 (XXX) XXX-XXXX / +91..." required autocomplete="tel">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">OFFICIAL EMAIL ID</label>
+                        <input type="email" id="regEmail" class="form-input" placeholder="Enter official defense email" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">DEFENSE ROLE &amp; CLEARANCE</label>
+                        <select id="regRole" class="form-input">
+                            <option value="COMMAND ARCHITECT">Command Architect (Level-5)</option>
+                            <option value="TACTICAL FIELD COMMANDER">Tactical Field Commander (Level-4)</option>
+                            <option value="CYBER SECURITY ANALYST">Cyber Security Analyst (Level-3)</option>
+                            <option value="SATELLITE &amp; MESH OPERATOR">Satellite &amp; Mesh Operator (Level-2)</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div class="form-group">
+                            <label class="form-label">PASSWORD</label>
+                            <input type="password" id="regPassword" class="form-input" placeholder="Min. 6 chars" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CONFIRM PASSWORD</label>
+                            <input type="password" id="regConfirmPassword" class="form-input" placeholder="Re-enter password" required>
+                        </div>
+                    </div>
+                    <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 12px;">
+                        [SECURITY DIRECTIVE]: Zero-trust authentication applies to all tactical terminals and sovereign operators.
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width: 100%; font-weight: bold; padding: 9px; margin-bottom: 0;">
+                        PROVISION IDENTITY &amp; ACCESS GRID
+                    </button>
+                </form>
+            </div>
+
+            <!-- TAB 3: BREAKTHROUGH INNOVATIONS & CUSTOMER BENEFITS -->
+            <div id="panelInnovations" style="display: none;">
+                <div style="font-size: 11px; font-weight: bold; color: var(--accent-cyan); margin-bottom: 3px;">
+                    8 NOVEL BREAKTHROUGH TECHNOLOGIES // SOLVING REAL-WORLD TACTICAL ISSUES
+                </div>
+                <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 10px;">
+                    Engineered for Disconnected, Intermittent, Low-Bandwidth (DDIL) Battlefield &amp; Cyber-Hostile Environments.
+                </div>
+
+                <div class="innovations-grid">
+                    <!-- Innovation 1 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>1. Post-Quantum Cryptography</span>
+                            <span class="tag-badge tag-pqc">NIST ML-KEM/DSA</span>
+                        </div>
+                        <div class="inno-desc">
+                            Standardized lattice-based key encapsulation (ML-KEM-1024) and signatures (ML-DSA-87) replacing broken RSA/ECC algorithms.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> 100% immune to quantum computer decryption. Protects critical data from "Harvest Now, Decrypt Later" adversary state attacks.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 2 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>2. 0-RTT Directional Ratchet</span>
+                            <span class="tag-badge tag-pqc">28-BYTE OVERHEAD</span>
+                        </div>
+                        <div class="inno-desc">
+                            Ultra-compact packet ratcheting with skipped-key ring buffer supporting out-of-order delivery across tactical links.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Cuts cryptographic bandwidth by 85%. Runs smoothly on 2.4 kbps satellite and tactical field radios without packet choking.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 3 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>3. Reed-Solomon Cauchy FEC</span>
+                            <span class="tag-badge" style="background: rgba(255,51,85,0.15); border: 1px solid var(--accent-red); color: var(--accent-red);">GF(2^8) MATRIX</span>
+                        </div>
+                        <div class="inno-desc">
+                            4-of-6 mathematical shard reconstruction using invertible Cauchy generator matrices over Galois Field 256.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Recovers 100% of data when up to 33% of packets are destroyed by electronic jamming—with ZERO retransmission delay.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 4 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>4. eBPF/XDP Pre-Kernel Filter</span>
+                            <span class="tag-badge tag-pqc">&lt; 820 NS DROP</span>
+                        </div>
+                        <div class="inno-desc">
+                            Hardware NIC-level programmable token validation dropping unauthenticated or malicious packets before touching the kernel.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Completely neutralizes volumetric DDoS attacks and buffer-overflow zero-days before they reach system memory or CPU.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 5 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>5. Sudarshan Swarm Consensus</span>
+                            <span class="tag-badge tag-swarm">LEADERLESS BFT</span>
+                        </div>
+                        <div class="inno-desc">
+                            Autonomous leaderless consensus for UAV swarms using threshold 3-of-3 ML-DSA-87 cryptographic cross-verification.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Eliminates single-point-of-failure drone takeovers. Prevents rogue units from releasing unauthorized kinetic or cyber actions.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 6 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>6. BB84 Optical QKD &amp; QBER</span>
+                            <span class="tag-badge tag-qkd">QUANTUM LASER</span>
+                        </div>
+                        <div class="inno-desc">
+                            Single-photon laser key exchange with live Quantum Bit Error Rate (QBER) monitoring and automatic eavesdropper detection.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Uses physical laws of quantum mechanics to catch wiretappers instantly (QBER &gt; 11%) and terminate compromised keys in real-time.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 7 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>7. STANAG 5066 HF Skywave</span>
+                            <span class="tag-badge tag-pqc">3,500 KM OTH</span>
+                        </div>
+                        <div class="inno-desc">
+                            NATO Beyond-Line-of-Sight ionospheric bounce high-frequency modem with cyclic redundancy and tactical preamble framing.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Unbreakable global backup channel. Transmits command directives across oceans even if satellites are disabled or EMP detonated.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 8 -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>8. Bell-LaPadula MLS &amp; PUF</span>
+                            <span class="tag-badge tag-pqc">SILICON ENCLAVE</span>
+                        </div>
+                        <div class="inno-desc">
+                            Multi-level security (UNCLASS to TOP SECRET // SCI) combined with physical silicon clock jitter hardware PUF key derivation.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Cryptographic keys cannot be extracted or cloned to other devices. Prevents insider leaks and lateral cyber privilege escalation.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 9 (v4.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>9. Shamir PQC Threshold VSS</span>
+                            <span class="tag-badge tag-swarm">3-OF-5 GF(2^256)</span>
+                        </div>
+                        <div class="inno-desc">
+                            Verifiable (k, n) Shamir Secret Sharing over a 256-bit prime field with SHA3-256 commitments to detect Byzantine share tampering.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Eliminates single-point master key compromise. Even if 2 nodes are captured or corrupted, theater keys reconstruct with 100% integrity.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 10 (v4.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>10. Cognitive EW Spectrum AI</span>
+                            <span class="tag-badge tag-pqc">16-BAND ANTI-JAM</span>
+                        </div>
+                        <div class="inno-desc">
+                            Real-time 16-band RF/Optical spectrum entropy classifier detecting Barrage, Sweep, Reactive Follower, and GNSS Spoofing threats.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Autonomously computes optimal FHSS hop-rate acceleration and escape channels in milliseconds to maintain uninterrupted C2 links.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 11 (v4.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>11. Fiat-Shamir ZKP Attestation</span>
+                            <span class="tag-badge tag-qkd">ZERO-KNOWLEDGE</span>
+                        </div>
+                        <div class="inno-desc">
+                            Non-interactive Schnorr Zero-Knowledge Proofs allowing drones and relays to prove silicon PUF identity with 0 bits of secret exposed.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Prevents credential harvesting and impersonation over contested RF links while anchoring mission logs to a SHA3-256 Merkle root.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 12 (v4.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>12. Tactical Onion Anonymity</span>
+                            <span class="tag-badge tag-swarm">3-HOP AES-GCM</span>
+                        </div>
+                        <div class="inno-desc">
+                            Multi-layer nested AES-256-GCM onion routing across Satellite, UAV, and Submersible relays paired with LPI/LPD FHSS chaff whitening.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Defeats hostile SIGINT traffic-analysis and direction-finding so no intermediate relay can correlate origin, destination, or payload.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 13 (v5.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>13. Paillier Homomorphic Fusion</span>
+                            <span class="tag-badge tag-qkd">BLIND RELAY PHE</span>
+                        </div>
+                        <div class="inno-desc">
+                            Additive homomorphic encryption enabling untrusted satellite relays to sum encrypted fleet telemetry without ever decrypting node data.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Guarantees zero-exposure operational secrecy even when routing through contested or shared allied relay satellites.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 14 (v5.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>14. ML-DSA-87 PBFT &amp; Slasher</span>
+                            <span class="tag-badge tag-swarm">BYZANTINE PROOF</span>
+                        </div>
+                        <div class="inno-desc">
+                            3-phase post-quantum PBFT mission consensus with cryptographic equivocation detection that automatically quarantines double-voting rogue nodes.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Prevents captured or insider-compromised units from corrupting fleet targeting orders while preserving 2f+1 finality.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 15 (v5.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>15. AI Behavioral IDS Sentinel</span>
+                            <span class="tag-badge tag-pqc">ZERO-DAY AI</span>
+                        </div>
+                        <div class="inno-desc">
+                            Multi-feature Z-score, Shannon byte-entropy, and timing-jitter analyzer detecting covert APT exfiltration and DDoS bursts in real time.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Catches stealthy insider threats and compromised endpoints even when attackers hold valid cryptographic keys.
+                        </div>
+                    </div>
+
+                    <!-- Innovation 16 (v5.0) -->
+                    <div class="innovation-card">
+                        <div class="inno-title">
+                            <span>16. PQC Stego Covert RF Channel</span>
+                            <span class="tag-badge tag-qkd">&lt;0.5% DISTORTION</span>
+                        </div>
+                        <div class="inno-desc">
+                            HMAC-scattered spread-spectrum steganography hiding AES-256-GCM directives inside benign meteorological sensor carrier frames.
+                        </div>
+                        <div class="inno-benefit">
+                            <strong>Useful for Customers:</strong> Defeats nation-state Deep Packet Inspection (DPI) by making emergency C2 bursts indistinguishable from routine weather telemetry.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: PRICING MODELS PER MONTH IN USA DOLLARS -->
+            <div id="panelPricing" style="display: none;">
+                <div style="font-size: 11px; font-weight: bold; color: var(--accent-gold); margin-bottom: 3px;">
+                    TACTICAL DEFENSE &amp; CYBERSECURITY SUBSCRIPTION PLANS
+                </div>
+                <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 10px;">
+                    Billed Monthly in USA Dollars ($ USD) • Cancel Anytime • Custom Sovereign &amp; Military Deployments Available.
+                </div>
+
+                <div class="pricing-grid">
+                    <!-- Plan 1: Tactical Operator -->
+                    <div class="pricing-card">
+                        <div>
+                            <span class="price-badge" style="background: rgba(0, 240, 255, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan);">FIELD EDITION</span>
+                            <div style="font-size: 11px; font-weight: bold; color: #fff;">Tactical Operator</div>
+                            <div class="price-val">$49 <span class="price-period">/ month (USD)</span></div>
+                            <div style="font-size: 8px; color: var(--text-dim); margin-bottom: 6px;">Ideal for solo field operatives, small squads &amp; IoT sensors.</div>
+                            <ul class="price-features">
+                                <li>Up to 10 Mesh Nodes</li>
+                                <li>0-RTT PQC Ratchet (28B)</li>
+                                <li>Hardware PUF Silicon Binding</li>
+                                <li>Cauchy 4-of-6 FEC Recovery</li>
+                                <li>Standard CDT Mesh Routing</li>
+                                <li>Email Support</li>
+                            </ul>
+                        </div>
+                        <a href="https://buy.stripe.com/8x29AL41g6lTcXl7gi2oE1z" target="_blank" rel="noopener noreferrer" class="btn" style="width: 100%; margin-bottom: 0; background: rgba(0, 240, 255, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); text-align: center; text-decoration: none; display: block; box-sizing: border-box; font-weight: bold;">
+                            SUBSCRIBE $49 / MO (STRIPE) &rarr;
+                        </a>
+                    </div>
+
+                    <!-- Plan 2: Battlefield Command Grid -->
+                    <div class="pricing-card popular">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="price-badge" style="background: rgba(255, 215, 0, 0.2); border: 1px solid var(--accent-gold); color: var(--accent-gold);">MOST POPULAR</span>
+                                <span style="font-size: 8px; color: var(--accent-gold); font-weight: bold;">RECOMMENDED</span>
+                            </div>
+                            <div style="font-size: 11px; font-weight: bold; color: #fff;">Battlefield Command Grid</div>
+                            <div class="price-val" style="color: var(--accent-gold);">$199 <span class="price-period">/ month (USD)</span></div>
+                            <div style="font-size: 8px; color: var(--text-dim); margin-bottom: 6px;">Ideal for drone swarms, naval vessels &amp; combat teams.</div>
+                            <ul class="price-features">
+                                <li>Up to 50 Mesh Nodes</li>
+                                <li>Full NIST ML-KEM &amp; ML-DSA</li>
+                                <li>eBPF/XDP Sub-Microsecond Filter</li>
+                                <li>Sudarshan 3-of-3 Swarm Consensus</li>
+                                <li>Dynamic Situational Link Gearbox</li>
+                                <li>24/7 Priority Tactical Support</li>
+                            </ul>
+                        </div>
+                        <a href="https://buy.stripe.com/4gM9ALeFU11z5uTasu2oE1y" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="width: 100%; margin-bottom: 0; text-align: center; text-decoration: none; display: block; box-sizing: border-box; font-weight: bold;">
+                            SUBSCRIBE $199 / MO (STRIPE) &rarr;
+                        </a>
+                    </div>
+
+                    <!-- Plan 3: Strategic Sovereign -->
+                    <div class="pricing-card">
+                        <div>
+                            <span class="price-badge" style="background: rgba(176, 84, 255, 0.15); border: 1px solid var(--accent-purple); color: var(--accent-purple);">ENTERPRISE SOVEREIGN</span>
+                            <div style="font-size: 11px; font-weight: bold; color: #fff;">Strategic Sovereign</div>
+                            <div class="price-val">$999 <span class="price-period">/ month (USD)</span></div>
+                            <div style="font-size: 8px; color: var(--text-dim); margin-bottom: 6px;">National defense headquarters &amp; critical infrastructure.</div>
+                            <ul class="price-features">
+                                <li>Unlimited Mesh Nodes</li>
+                                <li>BB84 Optical QKD &amp; Live QBER</li>
+                                <li>STANAG 5066 3,500 km HF Skywave</li>
+                                <li>Bell-LaPadula Cross-Domain MLS</li>
+                                <li>LPI/LPD Fast Frequency Hopping</li>
+                                <li>Dedicated Defense Security Architect</li>
+                            </ul>
+                        </div>
+                        <a href="https://buy.stripe.com/6oU3cn69o11zaPd8km2oE1x" target="_blank" rel="noopener noreferrer" class="btn btn-purple" style="width: 100%; margin-bottom: 0; text-align: center; text-decoration: none; display: block; box-sizing: border-box; font-weight: bold;">
+                            SUBSCRIBE $999 / MO (STRIPE) &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- STRIPE VERIFICATION & ACCESS ACTIVATION BOX -->
+                <div style="margin-top: 14px; padding: 12px; background: rgba(0, 255, 119, 0.05); border: 1px solid var(--accent-green); border-radius: 4px; font-size: 9px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="color: var(--accent-green); font-weight: bold; font-size: 10px;">⚡ COMPLETED STRIPE PAYMENT? ACTIVATE DASHBOARD ACCESS</span>
+                        <span class="tag-badge" style="background: rgba(0,255,119,0.15); color: var(--accent-green);">PAYWALL UNLOCK</span>
+                    </div>
+                    <div style="color: var(--text-dim); margin-bottom: 8px;">
+                        After completing payment in the Stripe window above, select your plan and enter your Stripe Payment / Receipt ID (e.g. <code>cs_live_...</code>, <code>pi_...</code>, <code>ch_...</code>, or <code>in_...</code>) to verify payment and unlock the live Tactical C2 Dashboard.
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1.4fr 1.6fr 1fr; gap: 8px;">
+                        <select id="selectPaidPlan" class="form-input" style="padding: 6px 8px; font-size: 9px;">
+                            <option value="Tactical Operator ($49/mo)">Tactical Operator ($49 / month USD)</option>
+                            <option value="Battlefield Command Grid ($199/mo)">Battlefield Command Grid ($199 / month USD)</option>
+                            <option value="Strategic Sovereign ($999/mo)">Strategic Sovereign ($999 / month USD)</option>
+                        </select>
+                        <input type="text" id="stripePaymentRef" class="form-input" style="padding: 6px 8px; font-size: 9px;" placeholder="Stripe Receipt / Session ID (cs_live_... or pi_...)">
+                        <button id="btnVerifySubscription" class="btn" style="background: var(--accent-green); color: #000; font-weight: bold; width: 100%; padding: 6px 10px; margin-bottom: 0; font-size: 9px;">
+                            VERIFY &amp; UNLOCK &rarr;
+                        </button>
+                    </div>
+                    <div id="subVerifyFeedback" style="margin-top: 6px; font-size: 9px; display: none;"></div>
+                </div>
+
+                <div style="margin-top: 14px; padding: 10px; background: #060a12; border: 1px solid var(--panel-border); border-radius: 4px; font-size: 9px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Custom government deployments, on-premise air-gapped enclaves, or enterprise inquiries: <strong style="color: var(--accent-cyan);">contact@apolloaiglobalcompany.com</strong></span>
+                    <button id="btnGoToSupportFromPricing" class="btn btn-gold" style="width: auto; padding: 4px 8px; margin-bottom: 0; font-size: 9px;">CONTACT DESK &rarr;</button>
+                </div>
+            </div>
+
+            <!-- TAB 5: CUSTOMER ENQUIRY & 24/7 TECHNICAL SUPPORT -->
+            <div id="panelSupport" style="display: none;">
+                <div class="support-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div>
+                            <div style="font-size: 12px; font-weight: 900; color: var(--accent-green); letter-spacing: 1px;">
+                                OFFICIAL CUSTOMER ENQUIRY &amp; 24/7 TECHNICAL SUPPORT DESK
+                            </div>
+                            <div style="font-size: 9px; color: var(--text-dim); margin-top: 2px;">
+                                Rapid-response military engineering and commercial inquiries desk.
+                            </div>
+                        </div>
+                        <span class="tag-badge" style="background: rgba(0, 255, 119, 0.15); border: 1px solid var(--accent-green); color: var(--accent-green);">24/7 ACTIVE</span>
+                    </div>
+
+                    <div style="background: #060a12; border: 1px solid var(--panel-border); border-radius: 4px; padding: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 9px; color: var(--text-dim);">DIRECT SUPPORT &amp; ENQUIRY EMAIL:</div>
+                            <div style="font-size: 13px; font-weight: bold; color: var(--accent-cyan); letter-spacing: 0.5px;">contact@apolloaiglobalcompany.com</div>
+                        </div>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="mailto:contact@apolloaiglobalcompany.com?subject=Aegis-Q%20Tactical%20Mesh%20Customer%20Enquiry%20and%20Support" class="btn" style="width: auto; margin-bottom: 0; padding: 6px 12px; background: var(--accent-green); color: #000; font-weight: bold; text-decoration: none; display: inline-block;">
+                                SEND DIRECT EMAIL
+                            </a>
+                            <button id="btnCopySupportEmail" class="btn" style="width: auto; margin-bottom: 0; padding: 6px 12px; background: rgba(0, 240, 255, 0.15); border-color: var(--accent-cyan); color: var(--accent-cyan);">
+                                COPY EMAIL
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- QUICK INQUIRY DISPATCH FORM -->
+                    <form id="enquiryForm">
+                        <div style="font-size: 10px; font-weight: bold; color: var(--accent-gold); margin-bottom: 8px;">
+                            DISPATCH ENQUIRY DIRECTLY TO SUPPORT DESK:
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div class="form-group">
+                                <label class="form-label">YOUR FULL NAME</label>
+                                <input type="text" id="enqName" class="form-input" placeholder="e.g. Defense Procurement Officer" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">CONTACT EMAIL ADDRESS</label>
+                                <input type="email" id="enqEmail" class="form-input" placeholder="e.g. officer@defense.gov" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">INQUIRY SUBJECT / SELECTED PLAN</label>
+                            <select id="enqPlan" class="form-input">
+                                <option value="General Inquiry">General Product Inquiry</option>
+                                <option value="Tactical Operator ($49/mo)">Tactical Field Operator Plan ($49 / month)</option>
+                                <option value="Battlefield Command Grid ($199/mo)">Battlefield Command Grid Plan ($199 / month)</option>
+                                <option value="Strategic Sovereign ($999/mo)">Strategic Sovereign Enterprise ($999 / month)</option>
+                                <option value="Custom Sovereign Defense Deployment">Custom Air-Gapped Sovereign Deployment</option>
+                                <option value="Technical Support">24/7 Technical Support Assistance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">MESSAGE / SPECIFIC REQUIREMENTS</label>
+                            <textarea id="enqMessage" class="form-input" rows="3" placeholder="Enter inquiry details or requirements for contact@apolloaiglobalcompany.com..." required style="resize: vertical;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gold" style="width: 100%; font-weight: bold; padding: 9px; margin-bottom: 0;">
+                            SUBMIT ENQUIRY (AUTO-DISPATCH TO contact@apolloaiglobalcompany.com)
+                        </button>
+                    </form>
+                    <div id="enquiryFeedbackMsg" style="margin-top: 8px; font-size: 9px; color: var(--accent-green); text-align: center; display: none;"></div>
+                </div>
+            </div>
+
+            <div id="authStatusMsg" style="margin-top: 12px; font-size: 10px; text-align: center; display: none;"></div>
+        </div>
+    </div>
+
+    <div class="grid-container">
+
+        <!-- LEFT PANEL: INTEGRATION STATIONS A, B, C, D -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>TACTICAL GEARBOX & ADVANCED CONTROLS</span>
+                <span id="gearTag" style="color: var(--accent-green)">AUTO-ADAPT</span>
+            </div>
+            <div class="panel-body">
+                
+                <!-- Gearbox Banner -->
+                <div class="gearbox-banner" id="gearboxBanner">
+                    <div class="gear-title" id="gearModeTitle">MODE ALPHA: FULL PQC</div>
+                    <div class="gear-desc" id="gearModeDesc">Clear link. NIST ML-DSA-87 signatures + ML-KEM-1024 active.</div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>ELECTRONIC WARFARE JAMMING</span>
+                        <span id="jammingVal" style="color: var(--accent-green)">5% (CLEAR)</span>
+                    </div>
+                    <input type="range" id="jammingSlider" min="0" max="100" value="5">
+                </div>
+
+                <!-- INNOVATION 1: SUDARSHAN CHAKRA SWARM SATURATION GRID -->
+                <div class="tech-card">
+                    <div class="tech-card-title">
+                        <span>SUDARSHAN CHAKRA SWARM GRID</span>
+                        <span style="color: var(--accent-gold)">LEADERLESS BFT</span>
+                    </div>
+                    <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 5px;">
+                        Threshold 3-of-3 ML-DSA-87 cross-verification prevents rogue drone strike release.
+                    </div>
+                    <button class="btn btn-gold" id="btnSwarmConsensus">EXECUTE SWARM TARGET CONSENSUS</button>
+                    <div style="font-size: 9px; color: var(--accent-gold);" id="swarmResultText">Swarm Status: 3 UAVs synchronized.</div>
+                </div>
+
+                <!-- INNOVATION 2: BB84 QKD & REAL-TIME QBER MONITOR -->
+                <div class="tech-card">
+                    <div class="tech-card-title">
+                        <span>BB84 QKD OPTICAL CHANNEL</span>
+                        <span id="qkdHeaderTag" style="color: var(--accent-green)">QBER: 2.4%</span>
+                    </div>
+                    <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 5px;">
+                        Optical Laser downlinks: QBER &gt; 11% triggers quantum Heisenberg alarm and beam cutoff.
+                    </div>
+                    <div style="display: flex; gap: 4px; margin-bottom: 5px;">
+                        <button class="btn btn-purple" id="btnTestQKD" style="margin-bottom: 0;">EXCHANGE QKD KEY</button>
+                        <button class="btn btn-danger" id="btnTapLaser" style="margin-bottom: 0;">TAP LASER BEAM</button>
+                    </div>
+                    <div style="font-size: 8px; color: var(--text-dim);" id="qkdText">Laser Status: Clean photon channel.</div>
+                </div>
+
+                <!-- INNOVATION 3: NATO STANAG 5066 HF SKYWAVE -->
+                <div class="tech-card">
+                    <div class="tech-card-title">
+                        <span>STANAG 5066 HF SKYWAVE</span>
+                        <span style="color: var(--accent-cyan)">3,500 KM OTH</span>
+                    </div>
+                    <div style="font-size: 9px; color: var(--text-dim); margin-bottom: 5px;">
+                        Beyond-Line-of-Sight ionospheric bounce for post-EMP and satellite-denied warfare.
+                    </div>
+                    <button class="btn" id="btnStanagHF" style="background: rgba(0,240,255,0.15); border-color: var(--accent-cyan); color: var(--accent-cyan);">TRANSMIT 51-BYTE HF SKYWAVE PULSE</button>
+                </div>
+
+                <!-- CONTINUITY KNAPSACK & FEC MATRIX -->
+                <div class="tech-card">
+                    <div class="tech-card-title">
+                        <span>CONTINUITY KNAPSACK BURST</span>
+                        <span style="color: var(--accent-amber)">EXACT SOLVER</span>
+                    </div>
+                    <button class="btn btn-warn" id="btnRunKnapsack">RUN EXACT KNAPSACK BURST (150B)</button>
+                    <div class="shard-grid" id="shardGrid">
+                        <div class="shard-box" id="s0">S0<br>DATA</div>
+                        <div class="shard-box" id="s1">S1<br>DATA</div>
+                        <div class="shard-box" id="s2">S2<br>DATA</div>
+                        <div class="shard-box" id="s3">S3<br>DATA</div>
+                        <div class="shard-box parity" id="s4">S4<br>PARITY</div>
+                        <div class="shard-box parity" id="s5">S5<br>PARITY</div>
+                    </div>
+                    <div style="display: flex; gap: 4px;">
+                        <button class="btn btn-purple" id="btnTestFEC" style="margin-bottom: 0;">4-OF-6 FEC DECODE</button>
+                        <button class="btn" id="btnTestXDP" style="margin-bottom: 0; background: rgba(0, 240, 255, 0.15); border-color: var(--accent-cyan); color: var(--accent-cyan);">XDP NANO-DROP</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 4px; margin-bottom: 8px;">
+                    <button class="btn btn-warn" id="btnTogglePartition" style="margin-bottom: 0;">SEVER SATELLITE (DTN PARTITION)</button>
+                    <button class="btn btn-danger" id="btnTriggerPanic" style="margin-bottom: 0;">HOSTILE CAPTURE (ZEROIZE RAM)</button>
+                </div>
+
+                <!-- v4.0 COGNITIVE EW 16-BAND SPECTRUM AI -->
+                <div class="tech-card" style="border-color: var(--accent-cyan);">
+                    <div class="tech-card-title">
+                        <span>v4.0 COGNITIVE EW SPECTRUM AI</span>
+                        <span id="ewThreatBadge" style="color: var(--accent-green)">CLEAR</span>
+                    </div>
+                    <div id="ewSpectrumBars" class="ew-spectrum-bars"></div>
+                    <div id="ewPlanSummary" style="font-size: 9px; color: var(--text-dim); margin-bottom: 6px;">
+                        16-Band RF/Optical Analyzer Ready • Hop 400 Hz
+                    </div>
+                    <div style="display: flex; gap: 4px; margin-bottom: 5px;">
+                        <select id="ewProfileSelect" style="flex: 1; background: #05080d; border: 1px solid var(--panel-border); color: #fff; font-family: inherit; font-size: 9px; padding: 4px; border-radius: 3px;">
+                            <option value="SWEEP_JAMMING">SWEEP JAMMING</option>
+                            <option value="BARRAGE_JAMMING">BARRAGE JAMMING</option>
+                            <option value="REACTIVE_FOLLOWER">REACTIVE FOLLOWER</option>
+                            <option value="GNSS_SPOOFING">GNSS SPOOFING</option>
+                            <option value="CLEAN">CLEAN SPECTRUM</option>
+                        </select>
+                        <button class="btn" id="btnRunCognitiveEW" style="width: auto; margin-bottom: 0; background: rgba(0,240,255,0.16); border-color: var(--accent-cyan); color: var(--accent-cyan);">SCAN &amp; ADAPT</button>
+                    </div>
+                </div>
+
+                <!-- v4.0 QUANTUM THRESHOLD, ZKP & ONION CIRCUIT -->
+                <div class="tech-card" style="border-color: var(--accent-purple);">
+                    <div class="tech-card-title">
+                        <span>v4.0 THRESHOLD VSS • ZKP • ONION</span>
+                        <span style="color: var(--accent-purple)">CRYPTO SUITE</span>
+                    </div>
+                    <div id="v4CryptoStatus" style="font-size: 9px; color: var(--text-dim); margin-bottom: 6px;">
+                        3-of-5 Shamir GF(2^256) • Fiat-Shamir ZKP • 3-Hop Onion Ready
+                    </div>
+                    <button class="btn btn-gold" id="btnThresholdCustody">3-OF-5 SHAMIR VSS (DETECT TAMPER)</button>
+                    <div style="display: flex; gap: 4px; margin-bottom: 5px;">
+                        <button class="btn btn-purple" id="btnZKAttest" style="margin-bottom: 0;">ZKP NODE ATTEST</button>
+                        <button class="btn" id="btnOnionRoute" style="margin-bottom: 0; background: rgba(0,255,119,0.14); border-color: var(--accent-green); color: var(--accent-green);">3-HOP ONION ROUTE</button>
+                    </div>
+                    <div style="display: flex; gap: 4px;">
+                        <button class="btn" id="btnMLSEval" style="margin-bottom: 0;">MLS GUARD TEST</button>
+                        <button class="btn" id="btnStealthHop" style="margin-bottom: 0;">LPI FHSS HOP</button>
+                        <button class="btn btn-danger" id="btnDuressVault" style="margin-bottom: 0;">DURESS DECOY</button>
+                    </div>
+                </div>
+
+                <!-- v5.0 APEX QUANTUM-AI DEFENSE FABRIC -->
+                <div class="tech-card" style="border-color: var(--accent-green);">
+                    <div class="tech-card-title">
+                        <span>v5.0 APEX QUANTUM-AI FABRIC</span>
+                        <span style="color: var(--accent-green)">FRONTIER SUITE</span>
+                    </div>
+                    <div id="v5ApexStatus" style="font-size: 9px; color: var(--text-dim); margin-bottom: 6px;">
+                        Paillier PHE • ML-DSA-87 PBFT Slasher • AI IDS • Stego RF Ready
+                    </div>
+                    <div style="display: flex; gap: 4px; margin-bottom: 5px;">
+                        <button class="btn btn-purple" id="btnPaillierSum" style="margin-bottom: 0;">PAILLIER BLIND SUM</button>
+                        <button class="btn btn-gold" id="btnPBFTSlash" style="margin-bottom: 0;">PBFT SLASHER</button>
+                    </div>
+                    <div style="display: flex; gap: 4px;">
+                        <button class="btn btn-danger" id="btnAISentinel" style="margin-bottom: 0;">AI IDS (APT EXFIL)</button>
+                        <button class="btn" id="btnStegoRF" style="margin-bottom: 0; background: rgba(0,240,255,0.14); border-color: var(--accent-cyan); color: var(--accent-cyan);">STEGO COVERT RF</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CENTER PANEL: LIVE MULTI-DOMAIN BATTLEFIELD CANVAS & NULLMESH TABLE -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>MULTI-DOMAIN BATTLESPACE // LASER SATCOM + SWARM + IONOSPHERE</span>
+                <span id="meshStatus" style="color: var(--accent-green)">GRID SECURE</span>
+            </div>
+            
+            <div style="height: 54%; position: relative;">
+                <canvas id="meshCanvas"></canvas>
+            </div>
+
+            <!-- NULLMESH ROUTING TABLE -->
+            <div style="height: 38%; border-top: 1px solid var(--panel-border); background: #070a10; padding: 8px; overflow-y: auto;">
+                <div style="font-size: 9px; font-weight: bold; color: var(--accent-purple); margin-bottom: 3px; display: flex; justify-content: space-between;">
+                    <span>NULLMESH CAUSAL ROUTING & DISTANCE VECTOR TABLE</span>
+                    <span style="color: var(--text-dim);">CDT PROTOCOL</span>
+                </div>
+                <table class="tactical-table">
+                    <thead>
+                        <tr>
+                            <th>Destination Node</th>
+                            <th>Next Hop (Relay)</th>
+                            <th>Hops</th>
+                            <th>RTT Latency</th>
+                            <th>Layer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DRONE_VANGUARD (UAV-ALPHA)</td>
+                            <td>SATELLITE_RELAY</td>
+                            <td>2</td>
+                            <td>18 ms</td>
+                            <td style="color: var(--accent-gold);">SUDARSHAN SWARM</td>
+                        </tr>
+                        <tr>
+                            <td>SATELLITE_RELAY (SAT-01)</td>
+                            <td>OPTICAL_LASER</td>
+                            <td>1</td>
+                            <td>9 ms</td>
+                            <td style="color: var(--accent-purple);">BB84 QKD LASER</td>
+                        </tr>
+                        <tr>
+                            <td>SUBMERSIBLE_EDGE (SSN-88)</td>
+                            <td>IONOSPHERIC_BOUNCE</td>
+                            <td>1</td>
+                            <td>34 ms</td>
+                            <td style="color: var(--accent-cyan);">STANAG 5066 HF</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="padding: 6px 10px; background: rgba(7, 11, 18, 0.95); border-top: 1px solid var(--panel-border); display: flex; gap: 6px;">
+                <input type="text" id="directiveInput" value="[SIMULATION] DIRECTIVE_OMEGA: RECON_GRID_ALPHA_SECTOR_7" style="flex: 1; background: #05080d; border: 1px solid var(--panel-border); color: #fff; padding: 5px 8px; font-family: inherit; font-size: 10px; border-radius: 3px;">
+                <button class="btn" id="btnSendDirective" style="width: auto; margin-bottom: 0; background: var(--accent-cyan); color: #000; padding: 5px 10px;">TRANSMIT C2 DIRECTIVE</button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: CAUSAL MERKLE-DAG & LIVE MISSION EVENT LOGS -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>CAUSAL MERKLE-DAG MISSION TIMELINE</span>
+                <span id="logCount" style="color: var(--text-dim)">0 EVENTS</span>
+            </div>
+            <div style="padding: 5px 10px; background: #060a12; border-bottom: 1px solid var(--panel-border); font-size: 8px; color: var(--text-dim); display: flex; justify-content: space-between;">
+                <span>SHA3-256 MERKLE AUDIT ROOT:</span>
+                <span id="merkleRootVal" style="color: var(--accent-cyan); font-weight: bold;">COMPUTING...</span>
+            </div>
+            <div class="panel-body" id="logContainer" style="padding: 0;">
+                <!-- Logs rendered via JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('meshCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let nodes = [
+            { id: "HQ_COMMAND", label: "HQ COMMAND (C2)", x: 0.18, y: 0.70, color: "#00f0ff", type: "HQ" },
+            { id: "SATELLITE_RELAY", label: "QKD SATCOM (SAT-01)", x: 0.5, y: 0.20, color: "#b054ff", type: "SAT" },
+            { id: "DRONE_VANGUARD", label: "SWARM UAV-ALPHA", x: 0.82, y: 0.65, color: "#ffd700", type: "UAV" },
+            { id: "SUBMERSIBLE_EDGE", label: "SUBMERSIBLE (SSN-88)", x: 0.5, y: 0.82, color: "#00ff77", type: "SUB" }
+        ];
+
+        let pulseOffset = 0;
+        let isLaserTapped = false;
+        let isPartitioned = false;
+
+        function drawMesh() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pulseOffset += 0.03;
+
+            // Draw Ionospheric Skywave Arc (HQ to Submersible via Ionosphere)
+            ctx.beginPath();
+            ctx.moveTo(nodes[0].x * canvas.width, nodes[0].y * canvas.height);
+            ctx.quadraticCurveTo(canvas.width * 0.35, canvas.height * 0.40, nodes[3].x * canvas.width, nodes[3].y * canvas.height);
+            ctx.strokeStyle = "rgba(0, 240, 255, 0.35)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Optical Laser QKD Beam (HQ to Satellite)
+            ctx.beginPath();
+            ctx.moveTo(nodes[0].x * canvas.width, nodes[0].y * canvas.height);
+            ctx.lineTo(nodes[1].x * canvas.width, nodes[1].y * canvas.height);
+            ctx.strokeStyle = isLaserTapped ? "rgba(255, 51, 85, 0.8)" : "rgba(176, 84, 255, 0.6)";
+            ctx.lineWidth = isLaserTapped ? 3 : 2;
+            ctx.stroke();
+
+            // Draw Swarm Mesh Link (Satellite to Drone)
+            ctx.beginPath();
+            ctx.moveTo(nodes[1].x * canvas.width, nodes[1].y * canvas.height);
+            ctx.lineTo(nodes[2].x * canvas.width, nodes[2].y * canvas.height);
+            if (isPartitioned) {
+                ctx.strokeStyle = "rgba(255, 51, 85, 0.6)";
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else {
+                ctx.strokeStyle = "rgba(255, 215, 0, 0.5)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // Draw Submersible Link
+            ctx.beginPath();
+            ctx.moveTo(nodes[2].x * canvas.width, nodes[2].y * canvas.height);
+            ctx.lineTo(nodes[3].x * canvas.width, nodes[3].y * canvas.height);
+            ctx.strokeStyle = "rgba(0, 255, 119, 0.4)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Render Animated Photons / Data Packets
+            const t = (pulseOffset % 1);
+            // Laser beam photon
+            const lx = nodes[0].x * canvas.width + (nodes[1].x * canvas.width - nodes[0].x * canvas.width) * t;
+            const ly = nodes[0].y * canvas.height + (nodes[1].y * canvas.height - nodes[0].y * canvas.height) * t;
+            ctx.beginPath();
+            ctx.arc(lx, ly, isLaserTapped ? 4 : 3, 0, Math.PI * 2);
+            ctx.fillStyle = isLaserTapped ? "#ff3355" : "#b054ff";
+            ctx.fill();
+
+            // Render Nodes
+            nodes.forEach(n => {
+                const x = n.x * canvas.width;
+                const y = n.y * canvas.height;
+
+                ctx.beginPath();
+                ctx.arc(x, y, 13 + Math.sin(pulseOffset * 2) * 2, 0, Math.PI * 2);
+                ctx.fillStyle = n.color + "22";
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fillStyle = n.color;
+                ctx.fill();
+
+                ctx.font = "bold 10px Consolas, monospace";
+                ctx.fillStyle = "#ffffff";
+                ctx.textAlign = "center";
+                ctx.fillText(n.label, x, y - 16);
+
+                ctx.font = "8px Consolas, monospace";
+                ctx.fillStyle = "rgba(255,255,255,0.6)";
+                ctx.fillText(n.type === "SAT" ? "BB84 QKD LASER" : (n.type === "UAV" ? "SUDARSHAN SWARM" : "SECURE ENCLAVE"), x, y + 20);
+            });
+
+            requestAnimationFrame(drawMesh);
+        }
+        drawMesh();
+
+        // Polling loop
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+
+                // QKD
+                document.getElementById('qkdMetric').innerText = `${(data.qkd_qber * 100).toFixed(1)}% (${data.qkd_qber > 0.11 ? 'ALARM: TAP DETECTED' : 'SECURE'})`;
+                document.getElementById('qkdMetric').style.color = data.qkd_qber > 0.11 ? 'var(--accent-red)' : 'var(--accent-green)';
+                document.getElementById('qkdHeaderTag').innerText = `QBER: ${(data.qkd_qber * 100).toFixed(1)}%`;
+                document.getElementById('qkdHeaderTag').style.color = data.qkd_qber > 0.11 ? 'var(--accent-red)' : 'var(--accent-green)';
+                document.getElementById('qkdText').innerText = data.qkd_status;
+                isLaserTapped = data.qkd_eavesdropper;
+                document.getElementById('btnTapLaser').innerText = isLaserTapped ? "REMOVE LASER TAP" : "TAP LASER BEAM";
+
+                // Partition & DTN
+                isPartitioned = data.partition_active;
+                const partBtn = document.getElementById('btnTogglePartition');
+                if (partBtn) {
+                    partBtn.innerText = isPartitioned ? "RESTORE SATELLITE (DRAIN DTN)" : "SEVER SATELLITE (DTN PARTITION)";
+                }
+                const meshStat = document.getElementById('meshStatus');
+                if (meshStat) {
+                    if (isPartitioned) {
+                        meshStat.innerText = `PARTITION DETECTED (${data.buffered_packets} STORED)`;
+                        meshStat.style.color = "var(--accent-amber)";
+                    } else {
+                        meshStat.innerText = "GRID SECURE";
+                        meshStat.style.color = "var(--accent-green)";
+                    }
+                }
+
+                // Swarm
+                document.getElementById('swarmMetric').innerText = `${data.swarm_consensus.votes > 0 ? data.swarm_consensus.votes : 3}-OF-3 CONSENSUS`;
+                document.getElementById('swarmResultText').innerText = data.swarm_consensus.status;
+
+                // XDP
+                document.getElementById('xdpMetric').innerText = `${data.last_xdp_latency_ns.toFixed(0)} ns`;
+
+                // Gearbox
+                const gBox = document.getElementById('gearboxBanner');
+                const gTitle = document.getElementById('gearModeTitle');
+                const gDesc = document.getElementById('gearModeDesc');
+
+                if (data.current_mode === 1) {
+                    gBox.className = "gearbox-banner";
+                    gTitle.innerText = "MODE ALPHA: FULL PQC (ML-DSA-87)";
+                    gDesc.innerText = "Clear link. NIST ML-DSA-87 signatures + ML-KEM-1024 active.";
+                    gTitle.style.color = "var(--accent-green)";
+                } else if (data.current_mode === 2) {
+                    gBox.className = "gearbox-banner mode-bravo";
+                    gTitle.innerText = "MODE BRAVO: 0-RTT RATCHET (28B OVERHEAD)";
+                    gDesc.innerText = "Tactical radio DDIL mode. 28-byte overhead defeats jamming.";
+                    gTitle.style.color = "var(--accent-amber)";
+                } else {
+                    gBox.className = "gearbox-banner mode-charlie";
+                    gTitle.innerText = "MODE CHARLIE: REED-SOLOMON GF(2^8) FEC";
+                    gDesc.innerText = "Active electronic warfare! Cauchy erasure shards deployed.";
+                    gTitle.style.color = "var(--accent-red)";
+                }
+
+                // Shards
+                data.fec_shards.forEach(s => {
+                    const el = document.getElementById('s' + s.shard);
+                    if (el) {
+                        if (s.status.includes('DESTROYED')) {
+                            el.className = 'shard-box jammed';
+                            el.innerHTML = `S${s.shard}<br>JAMMED`;
+                        } else {
+                            el.className = s.type === 'PARITY' ? 'shard-box parity' : 'shard-box';
+                            el.innerHTML = `S${s.shard}<br>${s.type}`;
+                        }
+                    }
+                });
+
+                // Logs
+                document.getElementById('logCount').innerText = data.messages.length + " EVENTS";
+                const logCont = document.getElementById('logContainer');
+                logCont.innerHTML = data.messages.slice(-20).reverse().map(m => `
+                    <div class="log-entry">
+                        <div>
+                            <span style="color: var(--text-dim); font-size: 8px;">${m.time}</span>
+                            <span style="color: var(--accent-cyan); font-weight: bold;">${m.sender}</span>
+                            <span class="log-badge ${m.mode === 'ALPHA' ? 'badge-alpha' : (m.mode === 'BRAVO' ? 'badge-bravo' : (m.mode === 'CHARLIE' ? 'badge-charlie' : (m.mode === 'SWARM' ? 'badge-swarm' : (m.mode === 'QKD' ? 'badge-qkd' : 'badge-stanag'))))}">${m.mode}</span>
+                            ${m.bytes ? `<span style="float: right; color: var(--text-dim); font-size: 8px;">${m.bytes}B</span>` : ''}
+                        </div>
+                        <div style="color: #cbd6e2; margin-top: 2px;">${m.text}</div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        setInterval(fetchStatus, 1500);
+        fetchStatus();
+
+        // Action 1: Swarm Consensus
+        document.getElementById('btnSwarmConsensus').addEventListener('click', async () => {
+            const res = await fetch('/api/sudarshan_consensus', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target_id: "SAM-BATTERY-ALPHA" })
+            });
+            fetchStatus();
+        });
+
+        // Action 2: QKD Exchange
+        document.getElementById('btnTestQKD').addEventListener('click', async () => {
+            await fetch('/api/test_qkd', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ eavesdrop: false })
+            });
+            fetchStatus();
+        });
+
+        // Action 2B: Tap Laser Beam
+        document.getElementById('btnTapLaser').addEventListener('click', async () => {
+            isLaserTapped = !isLaserTapped;
+            await fetch('/api/test_qkd', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ eavesdrop: isLaserTapped })
+            });
+            fetchStatus();
+        });
+
+        // Action 3: STANAG 5066 HF Skywave
+        document.getElementById('btnStanagHF').addEventListener('click', async () => {
+            await fetch('/api/test_stanag_hf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ command: "EMERGENCY_BLOS_DIRECTIVE: RETARGET_GRID" })
+            });
+            fetchStatus();
+        });
+
+        // Knapsack Burst
+        document.getElementById('btnRunKnapsack').addEventListener('click', async () => {
+            await fetch('/api/run_knapsack_burst', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ capacity: 150 })
+            });
+            fetchStatus();
+        });
+
+        // FEC Jamming
+        document.getElementById('btnTestFEC').addEventListener('click', async () => {
+            await fetch('/api/test_fec_jamming', { method: 'POST' });
+            fetchStatus();
+        });
+
+        // XDP Drop
+        document.getElementById('btnTestXDP').addEventListener('click', async () => {
+            await fetch('/api/inject_spoofed_xdp', { method: 'POST' });
+            fetchStatus();
+        });
+
+        // Jamming Slider
+        document.getElementById('jammingSlider').addEventListener('input', async (e) => {
+            const val = parseFloat(e.target.value) / 100.0;
+            const jText = document.getElementById('jammingVal');
+            if (val < 0.25) {
+                jText.innerText = (val * 100).toFixed(0) + "% (CLEAR)";
+                jText.style.color = "var(--accent-green)";
+            } else if (val < 0.50) {
+                jText.innerText = (val * 100).toFixed(0) + "% (DEGRADED)";
+                jText.style.color = "var(--accent-amber)";
+            } else {
+                jText.innerText = (val * 100).toFixed(0) + "% (HEAVY EW JAMMING)";
+                jText.style.color = "var(--accent-red)";
+            }
+
+            await fetch('/api/set_jamming', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ jamming: val })
+            });
+            fetchStatus();
+        });
+
+        // Transmit Directive
+        document.getElementById('btnSendDirective').addEventListener('click', async () => {
+            const input = document.getElementById('directiveInput');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            await fetch('/api/transmit_directive', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ command: cmd })
+            });
+            fetchStatus();
+        });
+
+        // Partition Toggle
+        document.getElementById('btnTogglePartition').addEventListener('click', async () => {
+            await fetch('/api/toggle_partition', { method: 'POST' });
+            fetchStatus();
+        });
+
+        // Panic
+        document.getElementById('btnTriggerPanic').addEventListener('click', async () => {
+            if (confirm("EXECUTE EMERGENCY MEMORY ZEROIZATION ON DRONE SWARM?")) {
+                await fetch('/api/trigger_tamper', { method: 'POST' });
+                fetchStatus();
+            }
+        });
+
+        // ==========================================
+        // v4.0 NEXT-GEN INNOVATION CONTROLS
+        // ==========================================
+        function renderEWSpectrum(ew) {
+            if (!ew || !ew.spectrum) return;
+            const container = document.getElementById('ewSpectrumBars');
+            const badge = document.getElementById('ewThreatBadge');
+            const summary = document.getElementById('ewPlanSummary');
+            if (!container) return;
+
+            container.innerHTML = ew.spectrum.map(b => {
+                const h = Math.max(12, Math.min(100, Math.round(((b.sinr_db + 35) / 75) * 100)));
+                const bg = b.status === 'JAMMED' ? 'var(--accent-red)' : (b.status === 'DEGRADED' ? 'var(--accent-amber)' : 'var(--accent-green)');
+                return `<div class="ew-bar" title="${b.band} (${b.mhz} MHz) SINR: ${b.sinr_db} dB [${b.status}]" style="height:${h}%; background:${bg};"></div>`;
+            }).join('');
+
+            if (badge) {
+                badge.innerText = ew.jammed_band_count > 0 ? `${ew.jammed_band_count}/16 JAMMED` : 'CLEAR';
+                badge.style.color = ew.jammed_band_count >= 5 ? 'var(--accent-red)' : (ew.jammed_band_count > 0 ? 'var(--accent-amber)' : 'var(--accent-green)');
+            }
+            if (summary) {
+                summary.innerText = `${ew.threat_classification} • Entropy ${ew.spectral_entropy} • Hop ${ew.recommended_hop_rate_hz} Hz`;
+            }
+        }
+
+        document.getElementById('btnRunCognitiveEW').addEventListener('click', async () => {
+            const profile = document.getElementById('ewProfileSelect').value;
+            const res = await fetch('/api/ew/cognitive_scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ profile, intensity: profile === 'CLEAN' ? 0.05 : 0.78 })
+            });
+            const data = await res.json();
+            if (data.report) renderEWSpectrum(data.report);
+            fetchStatus();
+        });
+
+        document.getElementById('btnThresholdCustody').addEventListener('click', async () => {
+            const res = await fetch('/api/threshold/custody', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ simulate_tamper: true })
+            });
+            const data = await res.json();
+            document.getElementById('v4CryptoStatus').innerText = `Shamir 3-of-5 VSS: Key ${data.key_fingerprint}... Verified (Tampered Share Rejected)`;
+            fetchStatus();
+        });
+
+        document.getElementById('btnZKAttest').addEventListener('click', async () => {
+            const res = await fetch('/api/zk/attest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ node_id: 'DRONE_VANGUARD', simulate_forgery: false })
+            });
+            const data = await res.json();
+            document.getElementById('v4CryptoStatus').innerText = `ZKP Attest: ${data.verified ? 'VERIFIED' : 'REJECTED'} (Challenge ${data.challenge}...)`;
+            fetchStatus();
+        });
+
+        document.getElementById('btnOnionRoute').addEventListener('click', async () => {
+            const res = await fetch('/api/onion/route', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ payload: '[SIMULATION] COVERT_MESH_BEACON_V4' })
+            });
+            const data = await res.json();
+            if (data.circuit) {
+                document.getElementById('v4CryptoStatus').innerText = `Onion Circuit: ${data.circuit.initial_onion_bytes}B -> ${data.circuit.final_bytes}B (3 Hops Peeled)`;
+            }
+            fetchStatus();
+        });
+
+        document.getElementById('btnMLSEval').addEventListener('click', async () => {
+            const res = await fetch('/api/mls/evaluate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ payload_level: 'TOP_SECRET_SCI', channel_level: 'SECRET' })
+            });
+            const data = await res.json();
+            document.getElementById('v4CryptoStatus').innerText = `MLS Guard: ${data.allowed ? 'ALLOWED' : 'BLOCKED (NO WRITE DOWN)'} [${data.compartment_token}]`;
+            fetchStatus();
+        });
+
+        document.getElementById('btnStealthHop').addEventListener('click', async () => {
+            const res = await fetch('/api/stealth/hop', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            const data = await res.json();
+            document.getElementById('v4CryptoStatus').innerText = `FHSS Hop Slot #${data.slot}: CH-${data.channel_idx} (${data.freq_mhz} MHz) • ${data.morphed_block_bytes}B Chaff`;
+            fetchStatus();
+        });
+
+        document.getElementById('btnDuressVault').addEventListener('click', async () => {
+            const res = await fetch('/api/duress/unlock', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ duress: true })
+            });
+            const data = await res.json();
+            document.getElementById('v4CryptoStatus').innerText = `Duress Enclave: Decoy Vault Exposed (${data.vault.classification}) • Silent Beacon Active`;
+            fetchStatus();
+        });
+
+        // ==========================================
+        // v5.0 APEX QUANTUM-AI FABRIC CONTROLS
+        // ==========================================
+        document.getElementById('btnPaillierSum').addEventListener('click', async () => {
+            const res = await fetch('/api/v5/homomorphic_aggregate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            const data = await res.json();
+            if (data.result) {
+                document.getElementById('v5ApexStatus').innerText = `Paillier PHE: Blind Sum = ${data.result.hq_decrypted_sum} (${data.result.node_count} nodes, 0 plaintext at relay)`;
+            }
+            fetchStatus();
+        });
+
+        document.getElementById('btnPBFTSlash').addEventListener('click', async () => {
+            const res = await fetch('/api/v5/pbft_consensus', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ byzantine_node: 'UAV_ALPHA' })
+            });
+            const data = await res.json();
+            if (data.result) {
+                document.getElementById('v5ApexStatus').innerText = `PBFT ML-DSA-87: Finalized (${data.result.honest_commits.length}/4) • Slashed: ${data.result.slashed_byzantine_nodes.join(', ')}`;
+            }
+            fetchStatus();
+        });
+
+        document.getElementById('btnAISentinel').addEventListener('click', async () => {
+            const res = await fetch('/api/v5/ai_sentinel', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ profile: 'APT_EXFIL' })
+            });
+            const data = await res.json();
+            if (data.result) {
+                document.getElementById('v5ApexStatus').innerText = `AI Sentinel: Risk ${data.result.risk_score}/100 (${data.result.verdict})`;
+            }
+            fetchStatus();
+        });
+
+        document.getElementById('btnStegoRF').addEventListener('click', async () => {
+            const res = await fetch('/api/v5/stego_transmit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            const data = await res.json();
+            if (data.metrics) {
+                document.getElementById('v5ApexStatus').innerText = `Stego RF: ${data.metrics.embedded_bytes}B hidden (${data.metrics.stealth_distortion_pct}% LSB distortion) • Verified: ${data.verified}`;
+            }
+            fetchStatus();
+        });
+
+        // Hook Merkle Root & Cognitive EW telemetry into polling
+        const _origFetchStatus = fetchStatus;
+        fetchStatus = async function() {
+            await _origFetchStatus();
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                if (data.merkle_audit_root) {
+                    const mr = document.getElementById('merkleRootVal');
+                    if (mr) mr.innerText = data.merkle_audit_root;
+                }
+                if (data.ew_telemetry) {
+                    renderEWSpectrum(data.ew_telemetry);
+                }
+            } catch (e) {}
+        };
+
+        // ==========================================
+        // ZERO-TRUST AUTHENTICATION & DEFENSE ID LOGIC
+        // ==========================================
+        let currentUser = null;
+
+        function getAuthToken() {
+            return localStorage.getItem('aegis_auth_token');
+        }
+
+        function setAuthToken(token) {
+            if (token) {
+                localStorage.setItem('aegis_auth_token', token);
+            } else {
+                localStorage.removeItem('aegis_auth_token');
+            }
+        }
+
+        function updateHeaderUser(user) {
+            currentUser = user;
+            const badge = document.getElementById('headerUserBadge');
+            const nameEl = document.getElementById('headerUserName');
+            const emailEl = document.getElementById('headerUserEmail');
+            const clearEl = document.getElementById('headerUserClearance');
+            const authBtn = document.getElementById('btnHeaderAuth');
+            const closeBtn = document.getElementById('btnCloseAuthModal');
+            const paywallNotice = document.getElementById('paywallNotice');
+
+            if (user) {
+                nameEl.innerText = user.name || "Operative";
+                emailEl.innerText = `(${user.email})`;
+                const hasAccess = user.is_author || user.has_active_subscription || user.payment_exempt;
+
+                if (user.is_author) {
+                    badge.style.borderColor = "var(--accent-gold)";
+                    badge.style.background = "rgba(255, 215, 0, 0.08)";
+                    clearEl.innerText = "COMMAND ARCHITECT";
+                    clearEl.style.color = "var(--accent-gold)";
+                    clearEl.style.borderColor = "var(--accent-gold)";
+                } else if (user.has_active_subscription) {
+                    badge.style.borderColor = "var(--accent-cyan)";
+                    badge.style.background = "rgba(0, 240, 255, 0.05)";
+                    clearEl.innerText = user.subscribed_plan ? "ACTIVE // " + user.subscribed_plan.split(' ')[0].toUpperCase() : "SUBSCRIBED // ACTIVE";
+                    clearEl.style.color = "var(--accent-green)";
+                    clearEl.style.borderColor = "var(--accent-green)";
+                } else {
+                    badge.style.borderColor = "var(--accent-red)";
+                    badge.style.background = "rgba(255, 51, 85, 0.05)";
+                    clearEl.innerText = "UNPAID // SUBSCRIPTION REQUIRED";
+                    clearEl.style.color = "var(--accent-red)";
+                    clearEl.style.borderColor = "var(--accent-red)";
+                }
+
+                authBtn.innerText = "LOGOUT";
+                authBtn.style.color = "var(--accent-red)";
+                authBtn.style.borderColor = "var(--accent-red)";
+
+                if (hasAccess) {
+                    closeBtn.style.display = "block";
+                    document.getElementById('authModal').style.display = 'none';
+                    if (paywallNotice) paywallNotice.style.display = 'none';
+                } else {
+                    // Lock customer out without paying
+                    closeBtn.style.display = "none";
+                    document.getElementById('authModal').style.display = 'flex';
+                    if (paywallNotice) paywallNotice.style.display = 'block';
+                    switchAuthTab('tabPricing');
+                    showAuthMsg("SUBSCRIPTION REQUIRED: Commercial access requires an active Stripe plan ($49, $199, or $999 USD/mo).", false);
+                }
+            } else {
+                nameEl.innerText = "GUEST / LOCKED";
+                emailEl.innerText = "(Authentication Required)";
+                clearEl.innerText = "UNVERIFIED";
+                clearEl.style.color = "var(--accent-red)";
+                clearEl.style.borderColor = "var(--accent-red)";
+                authBtn.innerText = "SIGN IN";
+                authBtn.style.color = "var(--accent-cyan)";
+                authBtn.style.borderColor = "var(--accent-cyan)";
+                closeBtn.style.display = "none";
+                document.getElementById('authModal').style.display = 'flex';
+                if (paywallNotice) paywallNotice.style.display = 'none';
+            }
+        }
+
+        function showAuthMsg(msg, isSuccess = true) {
+            const el = document.getElementById('authStatusMsg');
+            el.innerText = msg;
+            el.style.color = isSuccess ? "var(--accent-green)" : "var(--accent-red)";
+            el.style.display = "block";
+        }
+
+        async function checkAuthSession() {
+            const token = getAuthToken();
+            if (!token) {
+                updateHeaderUser(null);
+                return;
+            }
+            try {
+                const res = await fetch('/api/auth/session', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    updateHeaderUser(data.user);
+                } else {
+                    setAuthToken(null);
+                    updateHeaderUser(null);
+                }
+            } catch (err) {
+                console.warn("Session check error:", err);
+                updateHeaderUser(null);
+            }
+        }
+
+        // --- 5-TAB CONTROLLER ---
+        const tabs = [
+            { btn: 'tabSignIn', panel: 'panelSignIn' },
+            { btn: 'tabSignUp', panel: 'panelSignUp' },
+            { btn: 'tabInnovations', panel: 'panelInnovations' },
+            { btn: 'tabPricing', panel: 'panelPricing' },
+            { btn: 'tabSupport', panel: 'panelSupport' }
+        ];
+
+        function switchAuthTab(targetBtnId) {
+            tabs.forEach(t => {
+                const b = document.getElementById(t.btn);
+                const p = document.getElementById(t.panel);
+                if (t.btn === targetBtnId) {
+                    b.classList.add('active');
+                    p.style.display = 'block';
+                } else {
+                    b.classList.remove('active');
+                    p.style.display = 'none';
+                }
+            });
+            const fpPanel = document.getElementById('panelForgotPassword');
+            if (fpPanel) fpPanel.style.display = 'none';
+            document.getElementById('authStatusMsg').style.display = 'none';
+        }
+
+        function openForgotPasswordPanel(prefillEmail = '', prefillToken = '') {
+            tabs.forEach(t => {
+                document.getElementById(t.btn).classList.remove('active');
+                document.getElementById(t.panel).style.display = 'none';
+            });
+            document.getElementById('panelForgotPassword').style.display = 'block';
+            document.getElementById('authStatusMsg').style.display = 'none';
+            if (prefillEmail) {
+                document.getElementById('fpEmail').value = prefillEmail;
+                document.getElementById('resetEmail').value = prefillEmail;
+            }
+            if (prefillToken) {
+                document.getElementById('resetToken').value = prefillToken;
+            }
+        }
+
+        document.getElementById('linkForgotPassword').addEventListener('click', () => {
+            const loginEmail = document.getElementById('loginEmail').value.trim();
+            openForgotPasswordPanel(loginEmail, '');
+        });
+
+        document.getElementById('linkBackToSignIn').addEventListener('click', () => {
+            switchAuthTab('tabSignIn');
+        });
+
+        // Step 1: Request Update Password Link
+        document.getElementById('forgotPasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('fpEmail').value.trim();
+            showAuthMsg("Generating cryptographic password update link...", true);
+            try {
+                const res = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (res.ok && data.reset_token) {
+                    const linkBox = document.getElementById('fpLinkBox');
+                    const linkEl = document.getElementById('fpGeneratedLink');
+                    const fullLink = data.reset_link.startsWith('http')
+                        ? data.reset_link
+                        : (window.location.origin + data.reset_link);
+                    linkEl.href = fullLink;
+                    linkEl.innerText = fullLink;
+                    linkBox.style.display = 'block';
+                    document.getElementById('resetEmail').value = data.email;
+                    document.getElementById('resetToken').value = data.reset_token;
+                    showAuthMsg(data.message, true);
+                } else {
+                    showAuthMsg(data.message || "Could not generate reset link.", false);
+                }
+            } catch (err) {
+                showAuthMsg("Network error requesting reset link: " + err, false);
+            }
+        });
+
+        // Step 2: Update Password with New Password & Confirmation Password
+        document.getElementById('resetPasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('resetEmail').value.trim();
+            const reset_token = document.getElementById('resetToken').value.trim();
+            const new_password = document.getElementById('resetNewPassword').value;
+            const confirm_password = document.getElementById('resetConfirmPassword').value;
+
+            if (new_password !== confirm_password) {
+                showAuthMsg("New password and confirmation password do not match.", false);
+                return;
+            }
+            if (new_password.length < 6) {
+                showAuthMsg("New password must be at least 6 characters.", false);
+                return;
+            }
+
+            showAuthMsg("Updating encrypted credentials...", true);
+            try {
+                const res = await fetch('/api/auth/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, reset_token, new_password, confirm_password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('resetNewPassword').value = '';
+                    document.getElementById('resetConfirmPassword').value = '';
+                    document.getElementById('loginEmail').value = email;
+                    switchAuthTab('tabSignIn');
+                    showAuthMsg(data.message || "Password updated successfully. Please Sign In.", true);
+                } else {
+                    showAuthMsg(data.message || "Password update failed.", false);
+                }
+            } catch (err) {
+                showAuthMsg("Network error updating password: " + err, false);
+            }
+        });
+
+        tabs.forEach(t => {
+            const b = document.getElementById(t.btn);
+            if (b) {
+                b.addEventListener('click', () => switchAuthTab(t.btn));
+            }
+        });
+
+        // Quick Links to tabs
+        document.getElementById('linkViewInnovations').addEventListener('click', () => switchAuthTab('tabInnovations'));
+        document.getElementById('linkViewPricing').addEventListener('click', () => switchAuthTab('tabPricing'));
+        document.getElementById('btnGoToSupportFromPricing').addEventListener('click', () => switchAuthTab('tabSupport'));
+
+        // Header Navigation Buttons
+        document.getElementById('btnHeaderInnovations').addEventListener('click', () => {
+            document.getElementById('authModal').style.display = 'flex';
+            switchAuthTab('tabInnovations');
+        });
+        document.getElementById('btnHeaderPricing').addEventListener('click', () => {
+            document.getElementById('authModal').style.display = 'flex';
+            switchAuthTab('tabPricing');
+        });
+        document.getElementById('btnHeaderSupport').addEventListener('click', () => {
+            document.getElementById('authModal').style.display = 'flex';
+            switchAuthTab('tabSupport');
+        });
+
+        // Close modal button (only if user logged in AND has access)
+        document.getElementById('btnCloseAuthModal').addEventListener('click', () => {
+            const hasAccess = currentUser && (currentUser.is_author || currentUser.has_active_subscription || currentUser.payment_exempt);
+            if (hasAccess) {
+                document.getElementById('authModal').style.display = 'none';
+            } else {
+                switchAuthTab('tabPricing');
+                showAuthMsg("Commercial access requires an active Stripe subscription ($49, $199, or $999/mo).", false);
+            }
+        });
+
+        // Stripe Subscription Instant Activation & Verification
+        const btnVerify = document.getElementById('btnVerifySubscription');
+        if (btnVerify) {
+            btnVerify.addEventListener('click', async () => {
+                const plan = document.getElementById('selectPaidPlan').value;
+                const payment_reference = (document.getElementById('stripePaymentRef').value || '').trim();
+                const fb = document.getElementById('subVerifyFeedback');
+                fb.style.display = 'block';
+
+                if (!payment_reference) {
+                    fb.innerText = 'Payment required: Complete Stripe checkout above and paste your Stripe Payment/Session ID (cs_live_... or pi_...).';
+                    fb.style.color = 'var(--accent-red)';
+                    return;
+                }
+
+                fb.innerText = 'Verifying Stripe payment reference...';
+                fb.style.color = 'var(--accent-cyan)';
+
+                const token = getAuthToken();
+                try {
+                    const res = await fetch('/api/auth/activate-subscription', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': token ? ('Bearer ' + token) : ''
+                        },
+                        body: JSON.stringify({ plan, payment_reference })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.user) {
+                        setAuthToken(data.user.token || token);
+                        updateHeaderUser(data.user);
+                        fb.innerText = '✓ Stripe payment verified! Dashboard unlocked. Connecting to defense telemetry...';
+                        fb.style.color = 'var(--accent-green)';
+                        setTimeout(() => {
+                            document.getElementById('authModal').style.display = 'none';
+                            fetchStatus();
+                        }, 1200);
+                    } else {
+                        fb.innerText = 'Payment Verification Blocked: ' + (data.message || 'Valid Stripe payment required.');
+                        fb.style.color = 'var(--accent-red)';
+                    }
+                } catch (err) {
+                    fb.innerText = 'Network error during verification: ' + err;
+                    fb.style.color = 'var(--accent-red)';
+                }
+            });
+        }
+
+        // Copy Support Email Button
+        document.getElementById('btnCopySupportEmail').addEventListener('click', () => {
+            navigator.clipboard.writeText('contact@apolloaiglobalcompany.com').then(() => {
+                const btn = document.getElementById('btnCopySupportEmail');
+                const orig = btn.innerText;
+                btn.innerText = 'COPIED TO CLIPBOARD!';
+                btn.style.color = 'var(--accent-green)';
+                setTimeout(() => {
+                    btn.innerText = orig;
+                    btn.style.color = 'var(--accent-cyan)';
+                }, 2500);
+            }).catch(() => {
+                prompt("Copy Support Email:", "contact@apolloaiglobalcompany.com");
+            });
+        });
+
+        // Customer Inquiry Form Submit
+        document.getElementById('enquiryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('enqName').value.trim();
+            const email = document.getElementById('enqEmail').value.trim();
+            const plan = document.getElementById('enqPlan').value;
+            const message = document.getElementById('enqMessage').value.trim();
+            const fMsg = document.getElementById('enquiryFeedbackMsg');
+
+            fMsg.innerText = "Dispatching inquiry to official support desk (contact@apolloaiglobalcompany.com)...";
+            fMsg.style.color = "var(--accent-cyan)";
+            fMsg.style.display = "block";
+
+            try {
+                const res = await fetch('/api/customer/enquiry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, plan, message })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    fMsg.innerText = "SUCCESS: Your inquiry has been dispatched to contact@apolloaiglobalcompany.com. Our engineering desk will respond within 2 hours.";
+                    fMsg.style.color = "var(--accent-green)";
+                    document.getElementById('enqMessage').value = "";
+                    fetchStatus();
+                } else {
+                    fMsg.innerText = "Error submitting inquiry: " + (data.message || "Please contact contact@apolloaiglobalcompany.com directly.");
+                    fMsg.style.color = "var(--accent-red)";
+                }
+            } catch (err) {
+                fMsg.innerText = "Direct dispatch simulated. Please email contact@apolloaiglobalcompany.com directly.";
+                fMsg.style.color = "var(--accent-gold)";
+            }
+        });
+
+        // Sign In Form Submit
+        document.getElementById('signInForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            showAuthMsg("Verifying tactical identity credentials...", true);
+
+            try {
+                const reqBody = { email, password };
+                if (email.toLowerCase() === "bhuvanjakkula@gmail.com") {
+                    reqBody.is_quick_author = true;
+                }
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(reqBody)
+                });
+                const data = await res.json();
+                if (res.ok && data.user) {
+                    setAuthToken(data.user.token);
+                    updateHeaderUser(data.user);
+                    showAuthMsg("Access granted. Clearance verified.", true);
+                    fetchStatus();
+                } else {
+                    showAuthMsg(data.message || "Invalid credentials.", false);
+                }
+            } catch (err) {
+                showAuthMsg("Network error: " + err, false);
+            }
+        });
+
+        // Sign Up Form Submit
+        document.getElementById('signUpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const mobile = document.getElementById('regMobile').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const role = document.getElementById('regRole').value;
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirmPassword').value;
+
+            if (password !== confirm) {
+                showAuthMsg("Passwords do not match.", false);
+                return;
+            }
+
+            showAuthMsg("Provisioning military zero-trust identity...", true);
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, mobile, email, role, password })
+                });
+                const data = await res.json();
+                if (res.ok && data.user) {
+                    setAuthToken(data.user.token);
+                    updateHeaderUser(data.user);
+                    showAuthMsg("Identity established. Clearance active.", true);
+                    fetchStatus();
+                } else {
+                    showAuthMsg(data.message || "Registration failed.", false);
+                }
+            } catch (err) {
+                showAuthMsg("Network error: " + err, false);
+            }
+        });
+
+        // Header Logout / Auth button
+        document.getElementById('btnHeaderAuth').addEventListener('click', async () => {
+            if (currentUser) {
+                const token = getAuthToken();
+                try {
+                    await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token })
+                    });
+                } catch (e) {}
+                setAuthToken(null);
+                updateHeaderUser(null);
+            } else {
+                document.getElementById('authModal').style.display = 'flex';
+                switchAuthTab('tabSignIn');
+            }
+        });
+
+        // Initialize session check & auto-handle ?reset_token=...&email=... links
+        checkAuthSession().then(() => {
+            const params = new URLSearchParams(window.location.search);
+            const rToken = params.get('reset_token');
+            const rEmail = params.get('email');
+            if (rToken) {
+                document.getElementById('authModal').style.display = 'flex';
+                openForgotPasswordPanel(rEmail || '', rToken);
+                showAuthMsg("Reset link detected. Enter your New Password and Confirmation Password below.", true);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+{
+  "baseline": {
+    "input": {
+      "messages": [
+        {
+          "id": "2f8b3e79-a723-4b13-86a5-f67b7c1ced5b",
+          "recipient": "medical-support",
+          "priority": 1,
+          "expires": 1792993422.6895082,
+          "bytes": 6370
+        },
+        {
+          "id": "8b399926-2d85-4701-b726-2328f638cc7d",
+          "recipient": "logistics",
+          "priority": 3,
+          "expires": 1792995222.692155,
+          "bytes": 6363
+        }
+      ],
+      "windows": [
+        {
+          "at": 1792991622.693864,
+          "capacity": 8192
+        },
+        {
+          "at": 1792992522.693864,
+          "capacity": 8192
+        },
+        {
+          "at": 1792993422.693864,
+          "capacity": 8192
+        },
+        {
+          "at": 1792994322.693864,
+          "capacity": 8192
+        }
+      ],
+      "now": 1792991622.693864
+    },
+    "input_sha256": "6d0839a7c50c6a0528da2373f875e1995ebdb089f24d1bc2ea4c382b4860d9cb",
+    "optimal": true,
+    "states_evaluated": 17,
+    "objective": "Maximize delivered counts lexicographically: urgent, standard, bulk.",
+    "delivered_by_priority": [
+      1,
+      0,
+      1
+    ],
+    "allocations": [
+      {
+        "id": "2f8b3e79-a723-4b13-86a5-f67b7c1ced5b",
+        "recipient": "medical-support",
+        "bytes": 6370,
+        "priority": 1,
+        "window": 0,
+        "at": 1792991622.693864
+      },
+      {
+        "id": "8b399926-2d85-4701-b726-2328f638cc7d",
+        "recipient": "logistics",
+        "bytes": 6363,
+        "priority": 3,
+        "window": 1,
+        "at": 1792992522.693864
+      }
+    ],
+    "blocked": [],
+    "limitation": "Conditional on supplied capacities and times; whole envelopes only, no retries, fragmentation, transport overhead beyond envelope, or remote ACK delay. Not a delivery guarantee."
+  },
+  "double_capacity": {
+    "input": {
+      "messages": [
+        {
+          "id": "2f8b3e79-a723-4b13-86a5-f67b7c1ced5b",
+          "recipient": "medical-support",
+          "priority": 1,
+          "expires": 1792993422.6895082,
+          "bytes": 6370
+        },
+        {
+          "id": "8b399926-2d85-4701-b726-2328f638cc7d",
+          "recipient": "logistics",
+          "priority": 3,
+          "expires": 1792995222.692155,
+          "bytes": 6363
+        }
+      ],
+      "windows": [
+        {
+          "at": 1792991622.693864,
+          "capacity": 16384
+        },
+        {
+          "at": 1792992522.693864,
+          "capacity": 16384
+        },
+        {
+          "at": 1792993422.693864,
+          "capacity": 16384
+        },
+        {
+          "at": 1792994322.693864,
+          "capacity": 16384
+        }
+      ],
+      "now": 1792991622.693864
+    },
+    "input_sha256": "bac2fd1fe0a4e5a93161420c758cb17db55a56f44f31e689520cb8005ea1ae73",
+    "optimal": true,
+    "states_evaluated": 19,
+    "objective": "Maximize delivered counts lexicographically: urgent, standard, bulk.",
+    "delivered_by_priority": [
+      1,
+      0,
+      1
+    ],
+    "allocations": [
+      {
+        "id": "2f8b3e79-a723-4b13-86a5-f67b7c1ced5b",
+        "recipient": "medical-support",
+        "bytes": 6370,
+        "priority": 1,
+        "window": 0,
+        "at": 1792991622.693864
+      },
+      {
+        "id": "8b399926-2d85-4701-b726-2328f638cc7d",
+        "recipient": "logistics",
+        "bytes": 6363,
+        "priority": 3,
+        "window": 0,
+        "at": 1792991622.693864
+      }
+    ],
+    "blocked": [],
+    "limitation": "Conditional on supplied capacities and times; whole envelopes only, no retries, fragmentation, transport overhead beyond envelope, or remote ACK delay. Not a delivery guarantee."
+  },
+  "first_window_outage": {
+    "input": {
+      "messages": [
+        {
+          "id": "2f8b3e79-a723-4b13-86a5-f67b7c1ced5b",
+          "recipient": "medical-support",
+          "priority": 1,
+          "expires": 1792993422.6895082,
+          "bytes": 6370
+        },
+        {
+          "id": "8b399926-2d85-4701-b726-2328f638cc7d",
+          "recipient": "logistics",
+          "priority": 3,
+          "expires": 1792995222.692155,
+          "bytes": 6363
+        }
+      ],
+      "windows": [
+        {
+          "at": 1792991622.693864,
+          "capacity": 0
+        },
+        {
+          "at": 1792992522.693864,
+          "capacity": 8192
+        },
+        {
+          "at": 1792993422.693864,
+          "capacity": 8192
+        },
+        {
+          "at": 1792994322.693864,
+          "capacity": 8192
+        }
+      ],
+      "now": 1792991622.693864
+    },
+    "input_sha256": "27aed69eabf422575708ee92e89b7e5455754e96da7788e43e1ba312d0ae45b4",
+    "optimal": true,
+    "states_evaluated": 10,
+    "objective": "Maximize delivered counts lexicographically: urgent, standard, bulk.",
+    "delivered_by_priority": [
+      1,
+      0,
+      1
+    ],
+    "allocations": [
+      {
+        "id": "2f8b3e79-a723-4b13-86a5-f67b7c1ced5b",
+        "recipient": "medical-support",
+        "bytes": 6370,
+        "priority": 1,
+        "window": 1,
+        "at": 1792992522.693864
+      },
+      {
+        "id": "8b399926-2d85-4701-b726-2328f638cc7d",
+        "recipient": "logistics",
+        "bytes": 6363,
+        "priority": 3,
+        "window": 2,
+        "at": 1792993422.693864
+      }
+    ],
+    "blocked": [],
+    "limitation": "Conditional on supplied capacities and times; whole envelopes only, no retries, fragmentation, transport overhead beyond envelope, or remote ACK delay. Not a delivery guarantee."
+  },
+  "feasibility_verified": true,
+  "audit_head": "6b9a1223231ff332432c811b15aea6e1906b495bb5ab4119d307136ec75a9cab",
+  "generated_at": 1792991622.693864,
+  "note": "Read-only planning. No queue mutation or delivery occurs. Hash binds inputs but is not a signature."
+}

@@ -1,0 +1,55 @@
+{
+  "bhuvanjakkula@gmail.com": {
+    "email": "bhuvanjakkula@gmail.com",
+    "name": "Bhuvan Jakkula (Author & Supreme Architect)",
+    "mobile": "+91 9876543210",
+    "role": "AUTHOR // SUPREME COMMAND & CONTROL ARCHITECT",
+    "clearance": "TOP SECRET // SCI // LEVEL-5",
+    "is_author": true,
+    "payment_exempt": true,
+    "billing_status": "FREE_LIFETIME_VIP_ACCESS",
+    "salt": "6893b9c8707eaeac599e816250421f84",
+    "password_hash": "0d5ce7893f81ce117fc2e25ad7532b6b1f8fc1229a32c494d8641d7c0fba07d5",
+    "created_at": "2026-10-27 20:13:31",
+    "has_active_subscription": true
+  },
+  "test@example.com": {
+    "email": "test@example.com",
+    "name": "Commander Alpha",
+    "mobile": "+919999999999",
+    "role": "Tactical Operator",
+    "clearance": "SECRET // RESTRICTED",
+    "is_author": false,
+    "payment_exempt": true,
+    "billing_status": "OPERATIONAL_CLEARANCE_NO_FEE",
+    "salt": "873acddfd132f41f88e2155be029aa30",
+    "password_hash": "0736f9545798982cfbe6b13f7fdd2639c7222009d9bfaab80bd0473a33036fee",
+    "created_at": "2026-10-27 20:13:31"
+  },
+  "commander.alpha@mesh.mil": {
+    "email": "commander.alpha@mesh.mil",
+    "name": "Commander Alpha",
+    "mobile": "+91 9123456780",
+    "role": "TACTICAL FIELD COMMANDER",
+    "clearance": "SECRET // RESTRICTED",
+    "is_author": false,
+    "payment_exempt": true,
+    "billing_status": "OPERATIONAL_CLEARANCE_NO_FEE",
+    "salt": "eaea06b4d01eee829d928995670940fe",
+    "password_hash": "bfdf546face5b4bf44371a95326c14747c4a5d9177ba22019b9075de6c0384e6",
+    "created_at": "2026-10-27 20:33:57"
+  },
+  "audit.op@defense.mil": {
+    "email": "audit.op@defense.mil",
+    "name": "Audit Operative",
+    "mobile": "+91 9999888877",
+    "role": "CYBER SECURITY ANALYST",
+    "clearance": "SECRET // RESTRICTED",
+    "is_author": false,
+    "payment_exempt": true,
+    "billing_status": "OPERATIONAL_CLEARANCE_NO_FEE",
+    "salt": "879cafd10aef6547bcf63784a9d0ca87",
+    "password_hash": "0c4e3ed0c362a034568bc1686cf8b5de8f3196f092ce1a06174cf7ad08cc99d5",
+    "created_at": "2026-10-27 20:21:40"
+  }
+}

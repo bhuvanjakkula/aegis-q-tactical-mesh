@@ -1,0 +1,7 @@
+Aegis-Q Tactical Mesh project: implemented as Aegis Relay v0.8.
+This complete copy is in Downloads, outside OneDrive.
+Open Start-Live-Demo.cmd for the interactive demo or Start-Aegis.cmd for the persistent local application.
+All source files, hidden files, documentation, notes, caches and eight historical release ZIPs are included.
+Historical reports retain their original paths. Launchers use this folder.
+Python and cryptography are installed on this PC; requirements.txt records the dependency.
+
